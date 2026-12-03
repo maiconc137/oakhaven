@@ -1,0 +1,4269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Oakhaven — O 37º Ciclo da Engrenagem Dourada</title>
+  <meta name="theme-color" content="#121214">
+  <meta name="description" content="A Tragédia das 10h17 e o Ciclo da Engrenagem Dourada: Experiência diegética de RPG Solo com Loop Temporal e Guia do Mestre.">
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & RESET (Dark Fantasy, Horologia & Mistério Temporal)
+       ========================================================================== */
+    :root {
+      --bg-main: #0c0d10;
+      --bg-card: #15161b;
+      --bg-card-hover: #1d1e25;
+      --bg-surface: #22232d;
+      --gold-primary: #e5b842;
+      --gold-light: #f7d268;
+      --gold-glow: rgba(229, 184, 66, 0.35);
+      --purple-mist: #8b5cf6;
+      --purple-glow: rgba(139, 92, 236, 0.35);
+      --purple-deep: #4c1d95;
+      --cyan-temporal: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.3);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #63748b;
+      --border-subtle: #2b2c37;
+      --border-gold: rgba(229, 184, 66, 0.4);
+      --border-purple: rgba(139, 92, 236, 0.4);
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.35);
+      --success: #10b981;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
+      --font-display: 'Cinzel', 'Georgia', serif;
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Névoa animada de fundo com pulso temporal */
+    .fog-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 100%, rgba(139, 92, 236, 0.09) 0%, transparent 60%),
+                  radial-gradient(circle at 20% 30%, rgba(229, 184, 66, 0.05) 0%, transparent 50%),
+                  repeating-linear-gradient(60deg, transparent, transparent 150px, rgba(255, 255, 255, 0.01) 150px, rgba(255, 255, 255, 0.01) 300px);
+      pointer-events: none;
+      z-index: 0;
+      animation: fogShift 50s linear infinite alternate;
+    }
+
+    @keyframes fogShift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-25%); }
+    }
+
+    /* Overlay de Rebobinamento Temporal (Loop Diegético) */
+    .temporal-rewind-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(76, 29, 149, 0.94) 0%, rgba(12, 13, 16, 0.98) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .temporal-rewind-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .rewind-gear-box {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin-bottom: 24px;
+    }
+
+    .rewind-gear-svg {
+      width: 100%;
+      height: 100%;
+      animation: spinReverse 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      filter: drop-shadow(0 0 25px var(--cyan-glow));
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .rewind-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 20px var(--purple-glow);
+    }
+
+    .rewind-subtitle {
+      font-size: 15px;
+      color: #bae6fd;
+      max-width: 480px;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .rewind-notch-callout {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(229, 184, 66, 0.18);
+      border: 1px solid var(--gold-primary);
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-light);
+      box-shadow: 0 0 20px var(--gold-glow);
+    }
+
+    /* Container Principal */
+    #app-root {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 35px;
+    }
+
+    /* ==========================================================================
+       HUD FIXO SUPERIOR (PV, LUCIDEZ, RISCOS & ATALHOS)
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 13, 16, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-title-zone {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold-primary);
+      font-weight: 700;
+      background: rgba(229, 184, 66, 0.12);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(229, 184, 66, 0.3);
+      white-space: nowrap;
+    }
+
+    .hud-notches-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #cbd5e1;
+      background: rgba(139, 92, 236, 0.18);
+      border: 1px solid var(--border-purple);
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hud-notches-badge.hot {
+      border-color: var(--gold-primary);
+      color: var(--gold-light);
+      box-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    .hud-hero-name {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-icon-hud {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      transition: var(--transition);
+      gap: 4px;
+    }
+
+    .btn-icon-hud:active {
+      transform: scale(0.92);
+      border-color: var(--gold-primary);
+    }
+
+    .btn-icon-hud.active-badge {
+      border-color: var(--cyan-temporal);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .btn-icon-hud.memories-unlocked {
+      background: linear-gradient(135deg, rgba(139, 92, 236, 0.25), rgba(76, 29, 149, 0.35));
+      border-color: var(--purple-mist);
+      color: #e9d5ff;
+      animation: pulseMemoriesBtn 2.2s infinite;
+    }
+
+    @keyframes pulseMemoriesBtn {
+      0%, 100% { box-shadow: 0 0 6px var(--purple-glow); }
+      50% { box-shadow: 0 0 16px var(--purple-glow); border-color: var(--gold-primary); }
+    }
+
+    .btn-icon-hud.danger-action {
+      color: #fca5a5;
+    }
+    .btn-icon-hud.danger-action:hover {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .hud-gauges-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hud-gauge-card {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hud-gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .hud-gauge-bar {
+      height: 7px;
+      background: #202129;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hud-gauge-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s ease;
+    }
+
+    .hud-gauge-fill.hp {
+      background: linear-gradient(90deg, #e5b842, #10b981);
+    }
+
+    .hud-gauge-fill.hp.danger {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+    }
+
+    .hud-gauge-fill.lucidity {
+      background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+      box-shadow: 0 0 10px var(--purple-glow);
+    }
+
+    .hud-gauge-fill.lucidity.low {
+      background: linear-gradient(90deg, #f43f5e, #a855f7);
+      animation: pulseLowLucidity 1.8s infinite;
+    }
+
+    @keyframes pulseLowLucidity {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* ==========================================================================
+       TELAS & TRANSIÇÕES
+       ========================================================================== */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      padding: 16px;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       TELA INICIAL (PORTAL DE ENTRADA)
+       ========================================================================== */
+    .home-hero {
+      text-align: center;
+      padding: 20px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sigil-clock-container {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin-bottom: 4px;
+    }
+
+    .sigil-gear {
+      width: 100%;
+      height: 100%;
+      animation: spinSlow 40s linear infinite;
+      filter: drop-shadow(0 0 14px var(--gold-glow));
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .home-title {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 0 20px var(--gold-glow);
+    }
+
+    .home-subtitle {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      font-weight: 700;
+    }
+
+    .home-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 490px;
+      margin-top: 4px;
+    }
+
+    .home-paradox-box {
+      background: rgba(139, 92, 236, 0.08);
+      border: 1px solid var(--border-purple);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      font-style: italic;
+      max-width: 500px;
+      margin-top: 6px;
+    }
+
+    .home-status-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .home-status-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .mode-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      min-height: 110px;
+    }
+
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--purple-mist);
+      transition: var(--transition);
+    }
+
+    .mode-card.gold-theme::before {
+      background: var(--gold-primary);
+    }
+
+    .mode-card:hover, .mode-card:active {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-gold);
+      box-shadow: 0 8px 24px var(--gold-glow);
+    }
+
+    .mode-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: rgba(139, 92, 236, 0.15);
+      color: var(--purple-mist);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .mode-card.gold-theme .mode-icon {
+      background: rgba(229, 184, 66, 0.15);
+      color: var(--gold-primary);
+    }
+
+    .mode-card-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .mode-card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .mode-card-cta {
+      align-self: flex-start;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .home-footer-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ==========================================================================
+       MODO JOGO SOLO (CARDS, NARRATIVA & ESCOLHAS)
+       ========================================================================== */
+    .narrative-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .loop-reset-banner {
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.25), rgba(12, 13, 16, 0.45));
+      border: 1px solid var(--purple-mist);
+      border-left: 4px solid var(--gold-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      animation: fadeIn 0.5s ease;
+      box-shadow: 0 4px 20px var(--purple-glow);
+    }
+
+    .loop-reset-banner strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .loop-reset-banner p {
+      font-size: 14px;
+      font-style: italic;
+      color: #f1f5f9;
+      line-height: 1.6;
+    }
+
+    .chapter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(139, 92, 236, 0.15);
+      color: var(--purple-mist);
+      border: 1px solid rgba(139, 92, 236, 0.3);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .chapter-headline {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .narrative-text {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .dialogue-box {
+      background: rgba(0, 0, 0, 0.35);
+      border-left: 3px solid var(--gold-primary);
+      padding: 12px 14px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 12px 0;
+      font-style: italic;
+      color: #f1f1f5;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .dialogue-box strong {
+      color: var(--gold-light);
+      font-style: normal;
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .whisper-box {
+      background: rgba(139, 92, 236, 0.12);
+      border-left: 3px solid var(--purple-mist);
+      padding: 12px 14px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 12px 0;
+      font-size: 13.5px;
+      color: #e9d5ff;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .whisper-box strong {
+      color: var(--cyan-temporal);
+      display: block;
+      font-size: 11.5px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .reward-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(229, 184, 66, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .evidence-unlocked-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--cyan-temporal);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #bae6fd;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-action {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 14px 18px;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition);
+      width: 100%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-action:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--gold-primary);
+      box-shadow: 0 4px 14px var(--gold-glow);
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-action.gold-btn {
+      background: linear-gradient(135deg, #e5b842, #b8861d);
+      color: #0d0d10;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+
+    .btn-action.purple-btn {
+      background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 15px var(--purple-glow);
+    }
+
+    .btn-action.danger-btn {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 15px var(--danger-glow);
+    }
+
+    .btn-action.cyan-btn {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 15px var(--cyan-glow);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Caixa de Escolha do Fim de Ciclo */
+    .loop-choice-container {
+      background: rgba(15, 16, 22, 0.85);
+      border: 1px solid var(--purple-mist);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 0 25px var(--purple-glow);
+    }
+
+    .loop-choice-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--gold-light);
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .loop-choice-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Visualização da Tranca das 3 Engrenagens */
+    .gear-lock-stage {
+      background: #0f1015;
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gear-dial-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #171820;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .gear-dial-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .gear-dial-select {
+      background: #232430;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      outline: none;
+    }
+
+    /* Console de Rolagem de Dados */
+    .dice-console-card {
+      background: #15151b;
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin: 16px 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      box-shadow: 0 0 25px var(--gold-glow);
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .dice-stage {
+      width: 76px;
+      height: 76px;
+      background: radial-gradient(circle, #2d2437 0%, #12101c 100%);
+      border: 2px solid var(--gold-primary);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--gold-light);
+      box-shadow: 0 0 20px var(--gold-glow);
+      position: relative;
+      user-select: none;
+    }
+
+    .dice-stage.rolling {
+      animation: diceShake 0.15s infinite;
+    }
+
+    @keyframes diceShake {
+      0% { transform: translate(1px, 1px) rotate(0deg); }
+      25% { transform: translate(-2px, -2px) rotate(-4deg); }
+      50% { transform: translate(2px, 0px) rotate(4deg); }
+      70% { transform: translate(-1px, 1px) rotate(-2deg); }
+      100% { transform: translate(1px, -1px) rotate(1deg); }
+    }
+
+    .dice-calc-formula {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .dice-outcome-badge {
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .outcome-success {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid #10b981;
+    }
+
+    .outcome-fail {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid #ef4444;
+    }
+
+    /* Arena de Combate Expressivo */
+    .battle-arena {
+      background: #141419;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .battle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 8px;
+    }
+
+    .battle-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .enemies-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .enemy-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .enemy-card.dead {
+      opacity: 0.35;
+      filter: grayscale(1);
+    }
+
+    .enemy-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .enemy-stats-row {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+    }
+
+    .hp-bar-enemy {
+      height: 6px;
+      background: #26262e;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .hp-fill-enemy {
+      height: 100%;
+      background: #ef4444;
+      width: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .hp-fill-enemy.echo {
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+    }
+
+    .memory-shards-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .memory-shard-btn {
+      background: rgba(139, 92, 236, 0.15);
+      border: 1px solid var(--purple-mist);
+      color: #e9d5ff;
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      transition: var(--transition);
+    }
+
+    .memory-shard-btn:hover {
+      background: rgba(139, 92, 236, 0.3);
+      border-color: var(--cyan-temporal);
+      transform: translateX(4px);
+    }
+
+    .combat-log-box {
+      background: #0b0b0e;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      max-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-item {
+      padding-bottom: 3px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+    }
+
+    .log-item.player-hit { color: #6ee7b7; }
+    .log-item.enemy-hit { color: #fca5a5; }
+    .log-item.crit { color: var(--gold-light); font-weight: 700; }
+    .log-item.mind { color: #c084fc; font-style: italic; }
+
+    /* ==========================================================================
+       MODO GUIA DO MESTRE (ABAS & ACCORDIONS)
+       ========================================================================== */
+    .master-tabs-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 12px;
+      scrollbar-width: none;
+    }
+
+    .master-tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 38px;
+    }
+
+    .tab-btn.active {
+      background: var(--gold-primary);
+      color: #121214;
+      border-color: var(--gold-primary);
+      font-weight: 700;
+      box-shadow: 0 2px 10px var(--gold-glow);
+    }
+
+    .master-tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .master-tab-pane.active {
+      display: flex;
+    }
+
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .accordion-item.open {
+      border-color: var(--border-gold);
+    }
+
+    .accordion-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: #fff;
+      user-select: none;
+      background: var(--bg-card);
+      min-height: 50px;
+    }
+
+    .accordion-header:active {
+      background: var(--bg-surface);
+    }
+
+    .accordion-icon {
+      transition: transform 0.3s ease;
+      color: var(--gold-primary);
+    }
+
+    .accordion-item.open .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      display: none;
+      padding: 14px 16px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .accordion-item.open .accordion-content {
+      display: block;
+    }
+
+    .master-secret-tag {
+      background: rgba(139, 92, 236, 0.2);
+      border-left: 3px solid var(--purple-mist);
+      padding: 8px 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
+      color: #ddd6fe;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .complication-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .complication-table th, .complication-table td {
+      padding: 9px;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .complication-table th {
+      background: var(--bg-surface);
+      color: var(--gold-primary);
+      font-family: var(--font-display);
+    }
+
+    .complication-table tr.highlighted {
+      background: rgba(229, 184, 66, 0.2);
+      border: 2px solid var(--gold-primary);
+    }
+
+    .hp-controller-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hp-controller-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hp-controller-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hp-control-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-hp-step {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-hp-step:active {
+      transform: scale(0.92);
+      border-color: var(--gold-primary);
+    }
+
+    .btn-hp-step.heal { color: #34d399; }
+    .btn-hp-step.dmg { color: #f87171; }
+
+    .hp-input-direct {
+      width: 60px;
+      height: 44px;
+      background: #121214;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .dice-tray-quick {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-dice-quick {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--gold-light);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      flex: 1;
+      min-width: 65px;
+      min-height: 48px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-dice-quick:active {
+      background: var(--gold-primary);
+      color: #121214;
+    }
+
+    /* Modal / Gavetas */
+    .drawer-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-modal.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .drawer-sheet {
+      background: #16161b;
+      border-top: 2px solid var(--gold-primary);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.85);
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .drawer-sheet.purple-border {
+      border-top-color: var(--purple-mist);
+    }
+
+    .drawer-modal.open .drawer-sheet {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-close-drawer {
+      background: var(--bg-surface);
+      border: none;
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .inventory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .inventory-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .inventory-item-icon {
+      font-size: 22px;
+    }
+
+    .inventory-item-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inventory-item-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--gold-light);
+    }
+
+    .inventory-item-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .history-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 60vh;
+    }
+
+    .history-card {
+      background: var(--bg-card);
+      border-left: 3px solid var(--purple-mist);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+    }
+
+    .history-card.gold {
+      border-left-color: var(--gold-primary);
+    }
+
+    .history-time {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .evidence-board-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .evidence-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .evidence-card.discovered {
+      border-color: var(--cyan-temporal);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .evidence-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .evidence-card-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Painel de Memórias Secretas dos Ciclos */
+    .memories-panel-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .memories-stats-card {
+      background: rgba(139, 92, 236, 0.12);
+      border: 1px solid var(--purple-mist);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .memories-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .memories-stat-box {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .memories-stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-light);
+      font-family: var(--font-display);
+    }
+
+    .memories-stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .memory-entry-card {
+      background: var(--bg-card);
+      border-left: 3px solid var(--purple-mist);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .memory-entry-card strong {
+      color: var(--cyan-temporal);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    /* Modal de Confirmação de Reset Total */
+    .confirm-modal-box {
+      background: #181922;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      max-width: 440px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+      box-shadow: 0 0 35px var(--danger-glow);
+    }
+
+    .confirm-modal-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .confirm-modal-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .confirm-modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .app-footer {
+      margin-top: auto;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-switch-mode {
+      background: transparent;
+      border: 1px dashed var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+    }
+
+    .btn-switch-mode:hover {
+      color: var(--gold-light);
+      border-color: var(--gold-primary);
+    }
+
+    @keyframes pulseDmg {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .hit-flash { animation: pulseDmg 0.4s ease; }
+
+    .game-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      max-width: 520px;
+      width: calc(100% - 32px);
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(229, 184, 66, 0.55);
+      color: #f8fafc;
+      font-size: 13.5px;
+      line-height: 1.5;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      text-align: center;
+    }
+
+    .game-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .game-toast.danger {
+      border-color: rgba(239, 68, 68, 0.7);
+      color: #fecaca;
+    }
+
+    .game-toast.info {
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+    }
+
+    .author-credit {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(148, 163, 184, 0.68);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast de Feedback em Jogo -->
+  <div class="game-toast" id="gameToast" role="status" aria-live="polite"></div>
+
+  <!-- Camada de Névoa de Oakhaven -->
+  <div class="fog-layer"></div>
+
+  <!-- Overlay de Rebobinamento Temporal (Loop Diegético) -->
+  <div class="temporal-rewind-overlay" id="temporalRewindOverlay">
+    <div class="rewind-gear-box">
+      <svg class="rewind-gear-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="44" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 4" />
+        <circle cx="50" cy="50" r="32" stroke="#e5b842" stroke-width="2.5" />
+        <circle cx="50" cy="50" r="16" fill="#8b5cf6" fill-opacity="0.25" stroke="#8b5cf6" stroke-width="2" />
+        <line x1="50" y1="50" x2="30" y2="30" stroke="#f7d268" stroke-width="3.5" stroke-linecap="round" />
+        <line x1="50" y1="50" x2="68" y2="60" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+      </svg>
+    </div>
+    <h2 class="rewind-title">O Tempo Volta Atrás</h2>
+    <p class="rewind-subtitle">
+      “O ar rasga ao contrário. A névoa gira para trás, as engrenagens da torre rangem e os ponteiros cravam de novo nas 10h17...”
+    </p>
+    <div class="rewind-notch-callout" id="rewindNotchCallout">
+      🗡️ Um novo corte no aço...
+    </div>
+  </div>
+
+  <div id="app-root">
+
+    <!-- HUD SUPERIOR (Fixa no topo com PV, Lucidez, Riscos e Menus) -->
+    <header class="hud-header" id="hudHeader" style="display: none;">
+      <div class="hud-top-row">
+        <div class="hud-title-zone">
+          <span class="hud-badge" id="hudModeBadge">Ato 0</span>
+          <span class="hud-notches-badge" id="hudNotchesBadge">🗡️ 36 Marcas</span>
+          <div class="hud-hero-name">
+            <span>Elza Flach</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="btn-icon-hud" id="btnEvidenceBoard" title="Pistas e Evidências">🔍 0/3</button>
+          <button class="btn-icon-hud" id="btnSecretMemories" title="Memórias dos Ciclos">📜 Memórias</button>
+          <button class="btn-icon-hud" id="btnInventory" title="Mochila e Itens">🎒</button>
+          <button class="btn-icon-hud" id="btnHistory" title="Registro de Acontecimentos">📜</button>
+          <button class="btn-icon-hud" id="btnAudioToggle" title="Alternar Efeitos Sonoros">🔔</button>
+          <button class="btn-icon-hud danger-action" id="btnResetGlobalHud" title="Recomeçar do Zero">↺</button>
+        </div>
+      </div>
+
+      <!-- Medidores de PV e Lucidez -->
+      <div class="hud-gauges-grid">
+        <div class="hud-gauge-card">
+          <div class="hud-gauge-labels">
+            <span style="color: var(--text-muted);">Vida (PV)</span>
+            <span id="hudHpText" style="color: #fff;">20 / 20</span>
+          </div>
+          <div class="hud-gauge-bar">
+            <div class="hud-gauge-fill hp" id="hudHpFill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="hud-gauge-card">
+          <div class="hud-gauge-labels">
+            <span style="color: #c084fc;">Lucidez</span>
+            <span id="hudLucidityText" style="color: #e9d5ff;">100%</span>
+          </div>
+          <div class="hud-gauge-bar">
+            <div class="hud-gauge-fill lucidity" id="hudLucidityFill" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         1. TELA INICIAL (PORTAL DE ENTRADA)
+         ==================================================================== -->
+    <main class="screen active" id="screenHome">
+      <div class="home-hero">
+        <div class="sigil-clock-container">
+          <!-- SVG Relógio congelado às 10h17 -->
+          <svg class="sigil-gear" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="44" stroke="#e5b842" stroke-width="2.5" stroke-dasharray="6 4" />
+            <circle cx="50" cy="50" r="34" stroke="#8b5cf6" stroke-width="2" />
+            <circle cx="50" cy="50" r="14" fill="#e5b842" fill-opacity="0.15" stroke="#e5b842" stroke-width="2" />
+            <line x1="50" y1="50" x2="33" y2="35" stroke="#e5b842" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="50" y1="50" x2="68" y2="58" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="3.5" fill="#fff" />
+          </svg>
+        </div>
+        <span class="home-subtitle" id="homeSubtitleBadge">O Mistério das 10h17 e a Engrenagem Perdida</span>
+        <h1 class="home-title">Oakhaven</h1>
+        <p class="home-desc">
+          O relógio da torre parou às <strong>10h17</strong>. A névoa apagou a tristeza da vila — mas também levou embora o nome de quem morreu e tudo que doía lembrar.
+        </p>
+        <div class="home-paradox-box" id="homeParadoxText">
+          “Trinta e seis marcas cravadas no cabo de uma espada que você não lembra de ter usado tantas vezes. O sino calou, e ninguém na praça sabe explicar por quê.”
+        </div>
+        <div class="home-status-row">
+          <div class="home-status-chip" id="homeNotchesChip">
+            <span>🗡️</span>
+            <span id="homeNotchesCount">36 Marcas no Aço</span>
+          </div>
+          <div class="home-status-chip" id="homeMemoriesStatusChip">
+            <span>🔒</span>
+            <span id="homeMemoriesStatusText">Memórias Bloqueadas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-cards-grid">
+        <!-- Card Modo Solo -->
+        <div class="mode-card gold-theme" id="btnStartSolo">
+          <div class="mode-card-header">
+            <div class="mode-icon">🗡️</div>
+            <div>
+              <div class="mode-card-title" id="soloModeCardTitle">Jogar Aventura Solo</div>
+              <div class="mode-card-desc">Investigue a vila, entre na mata e descubra o que houve às 10h17 antes que o dia recomece.</div>
+            </div>
+          </div>
+          <div class="mode-card-cta" id="soloModeCardCta">Entrar em Oakhaven →</div>
+        </div>
+
+        <!-- Card Guia do Mestre -->
+        <div class="mode-card" id="btnStartMaster">
+          <div class="mode-card-header">
+            <div class="mode-icon">📖</div>
+            <div>
+              <div class="mode-card-title">Painel do Mestre</div>
+              <div class="mode-card-desc">Apoio para narrar na mesa: resumo dos atos, tabelas de dados, fichas e controle de vida.</div>
+            </div>
+          </div>
+          <div class="mode-card-cta">Abrir Painel do Mestre →</div>
+        </div>
+      </div>
+
+      <div class="home-footer-actions">
+        <button class="btn-switch-mode" id="btnResetGlobalHome" style="color: #fca5a5; border-color: rgba(239, 68, 68, 0.3);">
+          <span>↺ Reiniciar Aventura do Zero</span>
+        </button>
+      </div>
+      <p class="author-credit">Criado por Maicon • © 2026 Oakhaven — Todos os direitos reservados</p>
+    </main>
+
+    <!-- ====================================================================
+         2. TELA DO JOGO SOLO
+         ==================================================================== -->
+    <main class="screen" id="screenSolo">
+      <!-- Container Dinâmico da Narrativa -->
+      <div id="soloNarrativeContainer"></div>
+
+      <!-- Console de Rolagem de Dados (d20) -->
+      <div class="dice-console-card" id="soloDiceConsole">
+        <div class="dice-stage" id="soloDiceBox">d20</div>
+        <div class="dice-calc-formula" id="soloDiceFormula">Consultando o acaso...</div>
+        <div class="dice-outcome-badge" id="soloDiceBadge">Resultado</div>
+      </div>
+
+      <!-- Arena de Combate Expressivo -->
+      <div class="battle-arena" id="soloBattleArena" style="display: none;">
+        <div class="battle-header">
+          <span class="battle-title" id="battleArenaTitle">⚔️ Confronto na Névoa</span>
+          <span style="font-size: 12px; color: var(--gold-light);" id="battleRoundTracker">Rodada 1</span>
+        </div>
+
+        <div class="enemies-container" id="battleEnemiesContainer"></div>
+
+        <!-- Fragmentos de Memória Desbloqueados durante o combate de Sylas -->
+        <div class="memory-shards-zone" id="battleShardsContainer" style="display: none;"></div>
+
+        <div class="combat-log-box" id="combatLogBox">
+          <div class="log-item">A névoa fecha em volta de você...</div>
+        </div>
+
+        <div class="actions-stack" id="battleActionsStack">
+          <button class="btn-action danger-btn" id="btnCombatAttack">
+            <span>🗡️ Atacar com a Espada (+5 no d20 | 1d8 dano)</span>
+            <span>⚡</span>
+          </button>
+          <button class="btn-action cyan-btn" id="btnCombatMind">
+            <span>🧠 Encarar com a Verdade (+3 no d20 vs CD 12)</span>
+            <span>🕊️</span>
+          </button>
+          <button class="btn-action" id="btnCombatParry">
+            <span>🛡️ Erguer o Escudo (+2 de Defesa na rodada)</span>
+            <span>🛡️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ações do Capítulo -->
+      <div class="actions-stack" id="soloActionsContainer"></div>
+    </main>
+
+    <!-- ====================================================================
+         3. TELA DO GUIA DO MESTRE
+         ==================================================================== -->
+    <main class="screen" id="screenMaster">
+      <!-- Navegação por Abas -->
+      <nav class="master-tabs-nav">
+        <button class="tab-btn active" data-tab="tabCapitulos">📜 Atos 0-6</button>
+        <button class="tab-btn" data-tab="tabMemoriasFalsas">🔮 Memórias d10</button>
+        <button class="tab-btn" data-tab="tabComplicacoes">🎲 Complicações 1d6</button>
+        <button class="tab-btn" data-tab="tabMonstros">👹 Bestiário & NPCs</button>
+        <button class="tab-btn" data-tab="tabCombateMestre">❤️ Controle de PVs</button>
+        <button class="tab-btn" data-tab="tabDados">🎲 Dados Livres</button>
+      </nav>
+
+      <!-- ABA 1: ROTEIRO DOS ATOS -->
+      <section class="master-tab-pane active" id="tabCapitulos">
+        <!-- Ato 0 -->
+        <div class="accordion-item open">
+          <div class="accordion-header">
+            <span>Ato 0: A Manhã Sem Passado (10h17)</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p><strong>O que aconteceu:</strong> Há vinte anos, às 10h17, o cabo do sino arrebentou por descuido de Elias. O sino caiu sobre a escola e matou a filha dele e outras crianças. Sem aguentar a culpa, Elias usou a engrenagem do relógio para arrancar o luto da cabeça da vila inteira.</p>
+            <div class="dialogue-box">
+              <strong>Mestre Elias</strong>
+              "Passei vinte anos com uma pedra no peito... hoje acordei leve. Tragam a peça de volta — se tiverem estômago pra me devolver o que eu esqueci."
+            </div>
+            <div class="master-secret-tag">
+              🔒 <strong>Ciclo 37:</strong> Elza já veio aqui 36 vezes — 20 forçando o relógio e 16 quebrando a engrenagem. Cada risco no cabo da espada marca um retorno.
+            </div>
+          </div>
+        </div>
+
+        <!-- Ato 1 -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Ato 1: Cabana ou Cachoeira</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p><strong>Cabana de Elias:</strong> Plantas do relógio mostrando como a peça puxou a dor da vila, o acordo assinado pelos anciãos entregando a engrenagem a Sylas, e cortes na bancada que batem com a espada de Elza.</p>
+            <p style="margin-top:8px;"><strong>Cachoeira na Mata:</strong> A água sobe ao contrário no compasso das 10h17 e reflete relances das 36 vezes em que Elza falhou diante da Árvore Milenar.</p>
+          </div>
+        </div>
+
+        <!-- Ato 2 -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Ato 2: A Floresta e os Ecos</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>Dois inimigos moldados pela névoa:</p>
+            <p>• <strong>Eco de Elias:</strong> o desespero do relojoeiro revivendo o sino caindo às 10h17.</p>
+            <p>• <strong>Eco de Elza (Ciclo 36):</strong> a própria guerreira da tentativa anterior, provocando: <em>"Vai riscar a espada de novo e começar tudo outra vez?"</em></p>
+            <p>Podem ser derrotados na espada ou desmontados com Carisma (+3 vs CD 12) encarando a verdade.</p>
+          </div>
+        </div>
+
+        <!-- Ato 3 -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Ato 3: A Tranca da Árvore Milenar</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>Elias trancou a porta com três discos de bronze para ninguém mexer na peça sem saber o que houve:</p>
+            <p>1. Hora do acidente: 10h17.</p>
+            <p>2. O que a vila perdeu: a memória e o luto.</p>
+            <p>3. Como curar sem quebrar ninguém: encarar a dor aos poucos (as canções de Bram).</p>
+          </div>
+        </div>
+
+        <!-- Ato 4 e 5 -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Ato 4 & 5: Sylas e a Engrenagem</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p>A peça guarda vinte anos de luto represado. Encaixar na marra derruba a mente de Elias e joga a vila no caos; quebrar a engrenagem congela o tempo e deixa todo mundo vazio.</p>
+          </div>
+        </div>
+
+        <!-- Ato 6 -->
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Ato 6: Os Três Finais</span>
+            <span class="accordion-icon">▼</span>
+          </div>
+          <div class="accordion-content">
+            <p><strong>1. Forçar na torre:</strong> Vinte anos de culpa caem de uma vez. Elias perde o chão e a praça vira briga e desespero.</p>
+            <p><strong>2. Quebrar a peça:</strong> O tempo trava de vez. Todo mundo vira casca vazia, sorrindo pro nada.</p>
+            <p><strong>3. Acordo com Sylas:</strong> Bram ajuda a vila a lembrar aos poucos, pelas músicas e histórias. A dor volta, mas ninguém quebra. Fim do ciclo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: MEMÓRIAS SECRETAS D10 -->
+      <section class="master-tab-pane" id="tabMemoriasFalsas">
+        <div class="narrative-card">
+          <h3 style="font-family: var(--font-display); color: #fff; margin-bottom: 6px;">🔮 Tabela d10: Memórias Secretas do Ciclo</h3>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            Role secretamente para entregar à jogadora de Elza Flach quando a Lucidez oscilar ou nos momentos de revelação dos ciclos passados.
+          </p>
+
+          <button class="btn-action purple-btn" id="btnRollFalseMemory">
+            <span>🎲 Sortear Memória Secreta (1d10)</span>
+            <span id="falseMemoryRollBadge">Rolar</span>
+          </button>
+
+          <div id="secretMemoryCard" style="display:none; background: rgba(139, 92, 236, 0.2); border: 1px solid var(--purple-mist); border-radius: var(--radius-md); padding: 12px; margin-top: 12px;">
+            <div style="font-size: 11px; text-transform: uppercase; color: var(--cyan-temporal); font-weight: 700;">Bilhete Secreto para Elza:</div>
+            <p id="secretMemoryText" style="font-size: 13.5px; font-style: italic; color: #fff; margin-top: 4px;"></p>
+          </div>
+
+          <table class="complication-table" id="falseMemoriesTable" style="margin-top: 14px;">
+            <thead>
+              <tr>
+                <th style="width: 45px;">d10</th>
+                <th>Memória Secreta do Ciclo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-d10="1"><td><strong>1</strong></td><td>O barulho seco do bronze batendo no telhado: o sino da torre despencando às 10h17 sobre a escola.</td></tr>
+              <tr data-d10="2"><td><strong>2</strong></td><td>Elias de joelhos no Ciclo 22, segurando suas botas e implorando para você tirar a engrenagem de volta.</td></tr>
+              <tr data-d10="3"><td><strong>3</strong></td><td>Sua própria mão riscando o 36º corte no cabo da espada ontem à noite, segundos antes de tudo apagar.</td></tr>
+              <tr data-d10="4"><td><strong>4</strong></td><td>Uma moda que Bram toca na taverna — você já ouviu esse refrão no Ciclo 15, conversando com Sylas.</td></tr>
+              <tr data-d10="5"><td><strong>5</strong></td><td>Os anciãos pingando cera vermelha num papel na cabana: "Que a mata guarde o que não aguentamos carregar."</td></tr>
+              <tr data-d10="6"><td><strong>6</strong></td><td>Cheiro de lírio murcho e terra molhada: um enterro pequeno que ninguém na praça lembra que houve.</td></tr>
+              <tr data-d10="7"><td><strong>7</strong></td><td>Ciclo 31: você quebrou a engrenagem e viu a quitandeira encarar uma maçã sem lembrar como se mastiga.</td></tr>
+              <tr data-d10="8"><td><strong>8</strong></td><td>O peso da espada na sua mão parece familiar demais — você já apontou essa lâmina para a árvore 36 vezes.</td></tr>
+              <tr data-d10="9"><td><strong>9</strong></td><td>Uma certeza incômoda: nenhuma espada vai resolver o que está errado nessa vila.</td></tr>
+              <tr data-d10="10"><td><strong>10</strong></td><td>Clarão de lucidez: o relógio não parou hoje. Faz vinte anos que Oakhaven finge que as 10h17 nunca passaram.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA 3: TABELA DE COMPLICAÇÕES 1D6 -->
+      <section class="master-tab-pane" id="tabComplicacoes">
+        <div class="narrative-card">
+          <h3 style="font-family: var(--font-display); color: #fff; margin-bottom: 6px;">Tabela de Complicações da Névoa (1d6)</h3>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+            Role quando Elza falhar em um teste de exploração ou hesitar diante da névoa.
+          </p>
+
+          <button class="btn-action gold-btn" id="btnRollComplication">
+            <span>🎲 Rolar 1d6 de Complicação</span>
+            <span id="complicationRollBadge">Rolar</span>
+          </button>
+
+          <table class="complication-table" id="complicationsTable" style="margin-top: 14px;">
+            <thead>
+              <tr>
+                <th style="width: 45px;">1d6</th>
+                <th>Efeito Narrativo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-d6="1"><td><strong>1</strong></td><td><strong>Vertigem do Ciclo:</strong> Um lampejo da morte no Ciclo 29 causa calafrios (-10% de Lucidez).</td></tr>
+              <tr data-d6="2"><td><strong>2</strong></td><td><strong>O Eco do Bronze:</strong> Um zumbido do sino caindo ressoa nos ouvidos (-2 no próximo ataque).</td></tr>
+              <tr data-d6="3"><td><strong>3</strong></td><td><strong>Raízes do Passado:</strong> O chão úmido prende as botas de Elza (exige teste de Força CD 12).</td></tr>
+              <tr data-d6="4"><td><strong>4</strong></td><td><strong>Distorção do Tempo:</strong> Bram fica tonto com o tique-taque irregular no ar (desorientado por 1 turno).</td></tr>
+              <tr data-d6="5"><td><strong>5</strong></td><td><strong>Seiva Ácida:</strong> Gotas cáusticas dos galhos respingam na armadura (perde 2 PV).</td></tr>
+              <tr data-d6="6"><td><strong>6</strong></td><td><strong>Lampejo de Clareza:</strong> Uma lembrança útil do Ciclo 36 concede vantagem imediata no próximo teste.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA 4: BESTIÁRIO & NPCS -->
+      <section class="master-tab-pane" id="tabMonstros">
+        <!-- Ficha Elza Flach -->
+        <div class="enemy-card" style="border-color: var(--gold-primary);">
+          <div class="enemy-top">
+            <span style="color: var(--gold-light); font-weight:700;">⚔️ Elza Flach (Guerreira Veterana)</span>
+            <span>20 / 20 PV</span>
+          </div>
+          <div class="enemy-stats-row">
+            <span>🛡️ Defesa: 14</span>
+            <span>⚔️ Espada: d20+5 (d8 dano)</span>
+            <span>🧠 Mente/Carisma: +3</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Guerreira veterana e focada. As marcas no cabo de sua espada registram cada ciclo em que ela mesma recuou diante de uma tragédia.</p>
+        </div>
+
+        <!-- Ficha Ecos Específicos -->
+        <div class="enemy-card" style="border-color: var(--purple-mist);">
+          <div class="enemy-top">
+            <span style="color: #d8b4fe; font-weight:700;">👻 Eco de Elias & Eco do Ciclo 36</span>
+            <span>8 PV cada</span>
+          </div>
+          <div class="enemy-stats-row">
+            <span>🛡️ Defesa: 12</span>
+            <span>💥 Dano: 3 (Lamento do Sino)</span>
+            <span>🌀 Vontade: CD 12</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">O Eco de Elias revive o pavor do sino que caiu. O Eco do Ciclo 36 alerta contra a repetição cega dos mesmos erros.</p>
+        </div>
+
+        <!-- Ficha Sylas -->
+        <div class="enemy-card" style="border-color: var(--cyan-temporal);">
+          <div class="enemy-top">
+            <span style="color: #38bdf8; font-weight:700;">🌲 Sylas (Guardião da Floresta)</span>
+            <span>20 PV</span>
+          </div>
+          <div class="enemy-stats-row">
+            <span>🛡️ Defesa: 14</span>
+            <span>💥 Dano: 5 (Raízes Arcanas)</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Guardião ancestral que acolheu a Engrenagem Dourada. Conhece cada tentativa de Elza e busca alguém capaz de romper a repetição com sabedoria.</p>
+        </div>
+
+        <!-- Ficha Bram -->
+        <div class="enemy-card">
+          <div class="enemy-top">
+            <span style="color: #f7d268; font-weight:700;">🪕 Bram (Bardo Observador)</span>
+            <span>Aliado</span>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Bardo sagaz e observador. Percebe que as canções e histórias da vila são o melhor caminho para lidar com a perda sem destruir a esperança.</p>
+        </div>
+      </section>
+
+      <!-- ABA 5: CONTROLE DE PVS -->
+      <section class="master-tab-pane" id="tabCombateMestre">
+        <div class="hp-controller-grid">
+          <!-- Elza -->
+          <div class="hp-controller-card">
+            <div class="hp-controller-header">
+              <strong>⚔️ Elza Flach</strong>
+              <span id="masterElzaHpLabel" style="color: var(--gold-light); font-weight:700;">20 / 20 PV</span>
+            </div>
+            <div class="hp-bar-enemy">
+              <div class="hp-fill-enemy" id="masterElzaHpBar" style="background:#10b981; width:100%;"></div>
+            </div>
+            <div class="hp-control-btns">
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('elza', -5)">-5</button>
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('elza', -1)">-1</button>
+              <input type="number" class="hp-input-direct" id="inputElzaHp" value="20" min="0" max="20" onchange="window.masterSetHpDirect('elza', this.value)">
+              <button class="btn-hp-step heal" onclick="window.masterModifyHp('elza', 1)">+1</button>
+              <button class="btn-hp-step heal" onclick="window.masterModifyHp('elza', 5)">+5</button>
+            </div>
+          </div>
+
+          <!-- Eco de Elias -->
+          <div class="hp-controller-card">
+            <div class="hp-controller-header">
+              <strong>👻 Eco de Elias (Sino das 10h17)</strong>
+              <span id="masterEco1HpLabel" style="color:#c084fc; font-weight:700;">8 / 8 PV</span>
+            </div>
+            <div class="hp-bar-enemy">
+              <div class="hp-fill-enemy echo" id="masterEco1HpBar" style="width:100%;"></div>
+            </div>
+            <div class="hp-control-btns">
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('eco1', -3)">-3</button>
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('eco1', -1)">-1</button>
+              <input type="number" class="hp-input-direct" id="inputEco1Hp" value="8" min="0" max="8" onchange="window.masterSetHpDirect('eco1', this.value)">
+              <button class="btn-hp-step heal" onclick="window.masterModifyHp('eco1', 1)">+1</button>
+            </div>
+          </div>
+
+          <!-- Eco do Ciclo 36 -->
+          <div class="hp-controller-card">
+            <div class="hp-controller-header">
+              <strong>👻 Eco de Elza (Ciclo 36)</strong>
+              <span id="masterEco2HpLabel" style="color:#c084fc; font-weight:700;">8 / 8 PV</span>
+            </div>
+            <div class="hp-bar-enemy">
+              <div class="hp-fill-enemy echo" id="masterEco2HpBar" style="width:100%;"></div>
+            </div>
+            <div class="hp-control-btns">
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('eco2', -3)">-3</button>
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('eco2', -1)">-1</button>
+              <input type="number" class="hp-input-direct" id="inputEco2Hp" value="8" min="0" max="8" onchange="window.masterSetHpDirect('eco2', this.value)">
+              <button class="btn-hp-step heal" onclick="window.masterModifyHp('eco2', 1)">+1</button>
+            </div>
+          </div>
+
+          <!-- Sylas -->
+          <div class="hp-controller-card">
+            <div class="hp-controller-header">
+              <strong>🌲 Sylas (Guardião)</strong>
+              <span id="masterSylasHpLabel" style="color:#38bdf8; font-weight:700;">20 / 20 PV</span>
+            </div>
+            <div class="hp-bar-enemy">
+              <div class="hp-fill-enemy" id="masterSylasHpBar" style="background:#38bdf8; width:100%;"></div>
+            </div>
+            <div class="hp-control-btns">
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('sylas', -5)">-5</button>
+              <button class="btn-hp-step dmg" onclick="window.masterModifyHp('sylas', -1)">-1</button>
+              <input type="number" class="hp-input-direct" id="inputSylasHp" value="20" min="0" max="20" onchange="window.masterSetHpDirect('sylas', this.value)">
+              <button class="btn-hp-step heal" onclick="window.masterModifyHp('sylas', 1)">+1</button>
+              <button class="btn-hp-step heal" onclick="window.masterModifyHp('sylas', 5)">+5</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: ROLADOR LIVRE -->
+      <section class="master-tab-pane" id="tabDados">
+        <div class="narrative-card" style="text-align: center;">
+          <h3 style="font-family: var(--font-display); color: #fff; margin-bottom: 8px;">Rolador Virtual do Mestre</h3>
+          <div class="dice-stage" id="masterFreeDiceStage" style="margin: 10px auto;">d20</div>
+          <div style="font-size: 14px; color: var(--gold-light); font-weight: 700;" id="masterFreeDiceOutcome">Escolha um dado abaixo</div>
+
+          <div class="dice-tray-quick">
+            <button class="btn-dice-quick" onclick="window.rollFreeDice(4)">d4</button>
+            <button class="btn-dice-quick" onclick="window.rollFreeDice(6)">d6</button>
+            <button class="btn-dice-quick" onclick="window.rollFreeDice(8)">d8</button>
+            <button class="btn-dice-quick" onclick="window.rollFreeDice(10)">d10</button>
+            <button class="btn-dice-quick" onclick="window.rollFreeDice(12)">d12</button>
+            <button class="btn-dice-quick" onclick="window.rollFreeDice(20)" style="border-color: var(--gold-primary);">d20</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- GAVETA DE EVIDÊNCIAS / QUADRO DE DEDUÇÃO -->
+    <div class="drawer-modal" id="modalEvidenceBoard">
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <span class="drawer-title">🔍 Pistas e Evidências</span>
+          <button class="btn-close-drawer" id="btnCloseEvidenceBoard">✕</button>
+        </div>
+        <div class="evidence-board-grid" id="evidenceBoardList"></div>
+      </div>
+    </div>
+
+    <!-- GAVETA DE MEMÓRIAS SECRETAS DOS CICLOS ANTERIORES -->
+    <div class="drawer-modal" id="modalSecretMemories">
+      <div class="drawer-sheet purple-border">
+        <div class="drawer-header">
+          <span class="drawer-title">🔮 Memórias dos Ciclos Anteriores</span>
+          <button class="btn-close-drawer" id="btnCloseSecretMemories">✕</button>
+        </div>
+        <div class="memories-panel-container" id="secretMemoriesPanelContent"></div>
+      </div>
+    </div>
+
+    <!-- GAVETA DE INVENTÁRIO -->
+    <div class="drawer-modal" id="modalInventory">
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <span class="drawer-title">🎒 Mochila de Elza Flach</span>
+          <button class="btn-close-drawer" id="btnCloseInventory">✕</button>
+        </div>
+        <div class="inventory-list" id="inventoryItemsList"></div>
+      </div>
+    </div>
+
+    <!-- GAVETA DE HISTÓRICO -->
+    <div class="drawer-modal" id="modalHistory">
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <span class="drawer-title">📜 Registro de Acontecimentos</span>
+          <button class="btn-close-drawer" id="btnCloseHistory">✕</button>
+        </div>
+        <div class="history-stream" id="historyStreamList"></div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE RESET GLOBAL -->
+    <div class="drawer-modal" id="modalConfirmReset">
+      <div class="confirm-modal-box">
+        <h3 class="confirm-modal-title">⚠️ Deseja Recomeçar a História do Zero?</h3>
+        <p class="confirm-modal-desc">
+          Esta ação apagará todo o progresso salvo. Elza voltará ao início com as 36 marcas na espada e os segredos de Oakhaven por desvendar.
+        </p>
+        <div class="confirm-modal-btns">
+          <button class="btn-action" id="btnCancelResetData" style="justify-content: center;">
+            <span>Voltar</span>
+          </button>
+          <button class="btn-action danger-btn" id="btnConfirmResetData" style="justify-content: center;">
+            <span>Sim, Recomeçar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer class="app-footer">
+      <button class="btn-switch-mode" id="btnBackToHome" style="display: none;">
+        <span>🏠 Retornar ao Menu Principal</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- ====================================================================
+       ARQUITETURA DE DADOS E LÓGICA (JAVASCRIPT ES6+)
+       ==================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. SISTEMA DE ÁUDIO SINTETIZADO (Web Audio API nativo com Rebobinamento)
+       ========================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      initCtx() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+
+      playClick() {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(920, this.ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.04);
+      }
+
+      playDiceRoll() {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(180 + Math.random() * 320, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.04);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.04);
+          }, i * 55);
+        }
+      }
+
+      playFanfare() {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          setTimeout(() => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.28);
+          }, idx * 90);
+        });
+      }
+
+      playHit() {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(130, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(35, this.ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.16, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.15);
+      }
+
+      playTick(lucidity = 100) {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1200, this.ctx.currentTime);
+
+        const detuneFactor = (100 - lucidity) * 4;
+        const baseFreq = 800 - (100 - lucidity) * 3;
+
+        osc.type = lucidity > 50 ? 'sine' : 'sawtooth';
+        osc.frequency.setValueAtTime(baseFreq - (Math.random() * detuneFactor), this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(200, this.ctx.currentTime + 0.035);
+
+        gain.gain.setValueAtTime(0.09, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.035);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.035);
+      }
+
+      playDejaVu() {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const subOsc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc.type = 'sine';
+        subOsc.type = 'triangle';
+
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.7);
+
+        subOsc.frequency.setValueAtTime(260, now);
+        subOsc.frequency.exponentialRampToValueAtTime(80, now + 0.7);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(800, now);
+        filter.frequency.linearRampToValueAtTime(120, now + 0.7);
+
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+        osc.connect(filter);
+        subOsc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start();
+        subOsc.start();
+        osc.stop(now + 0.7);
+        subOsc.stop(now + 0.7);
+      }
+
+      playRewind() {
+        if (!this.enabled) return;
+        this.initCtx();
+        if (!this.ctx) return;
+        for (let i = 0; i < 14; i++) {
+          setTimeout(() => {
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            const freq = 1200 - i * 65 + (Math.random() * 80 - 40);
+            osc.frequency.setValueAtTime(Math.max(80, freq), this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(70, this.ctx.currentTime + 0.06);
+            gain.gain.setValueAtTime(0.09, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.06);
+          }, i * 110);
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ==========================================================================
+       2. PERSISTÊNCIA LOCAL & GERENCIAMENTO DE ESTADO
+       ========================================================================== */
+    const STORAGE_KEY = 'oakhaven_save_data_v1';
+
+    let toastTimer = null;
+    function showGameToast(message, variant = '') {
+      const toast = document.getElementById('gameToast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.className = 'game-toast visible' + (variant ? ' ' + variant : '');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 4200);
+    }
+
+    function getInitialSwordDescription(notches) {
+      if (notches === 36) {
+        return 'Espada de aço bem cuidada (+5 no d20). Há 36 riscos fundos no cabo de ferro. Você não lembra de ter feito nenhum deles — mas seus dedos encaixam certinho em cada um.';
+      }
+      return `Espada do Ciclo ${notches + 1}. Agora são ${notches} riscos no cabo de ferro. O último ainda está quente na palma da mão.`;
+    }
+
+    function createDefaultGameState() {
+      return {
+        mode: 'home', // 'home' | 'solo' | 'master'
+        swordNotches: 36,
+        unlockedMemories: false,
+        loopCount: 0,
+        justResetNarrative: null,
+        player: {
+          name: 'Elza Flach',
+          class: 'Guerreira Veterana',
+          maxHp: 20,
+          hp: 20,
+          lucidity: 100, // 0 a 100%
+          defense: 14,
+          attackBonus: 5,
+          damageDice: 8,
+          charismaBonus: 3,
+          inventory: [
+            { id: 'sword', name: 'Lâmina de Elza', icon: '⚔️', desc: getInitialSwordDescription(36) },
+            { id: 'shield', name: 'Escudo de Carvalho', icon: '🛡️', desc: 'Defesa 14. Traz arranhões fundos de galhos retorcidos e névoa pesada.' }
+          ]
+        },
+        evidences: {
+          bellTragedy: false, // 10h17: Queda do sino e filha de Elias
+          cycleLoop: false,   // Os ciclos e os erros passados
+          capacitorLaw: false // O segredo e o peso da Engrenagem Dourada
+        },
+        progress: {
+          chapter: 0,
+          route: null, // 'cabana' | 'cachoeira'
+          hasCopperKey: false,
+          hasDiary: false,
+          hasTracksClue: false,
+          solvedRiddle: false,
+          shardsRead: 0,
+          sylasState: 'neutro', // 'neutro' | 'pacificado' | 'derrotado' | 'acordo'
+          endingType: null // 'reconnect' | 'destroy' | 'agreement' | 'defeat'
+        },
+        battle: {
+          active: false,
+          type: null, // 'echoes' | 'sylas'
+          round: 1,
+          enemies: [],
+          playerDefending: false
+        },
+        history: [],
+        masterData: {
+          elzaHp: 20,
+          eco1Hp: 8,
+          eco2Hp: 8,
+          sylasHp: 20
+        }
+      };
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        const def = createDefaultGameState();
+
+        const notches = typeof parsed.swordNotches === 'number' ? parsed.swordNotches : 36;
+        const playerHp = typeof parsed.player?.hp === 'number' ? parsed.player.hp : 20;
+        const playerLucidity = typeof parsed.player?.lucidity === 'number' ? parsed.player.lucidity : 100;
+
+        return {
+          ...def,
+          swordNotches: notches,
+          unlockedMemories: !!parsed.unlockedMemories,
+          loopCount: parsed.loopCount || 0,
+          justResetNarrative: parsed.justResetNarrative || null,
+          player: {
+            ...def.player,
+            hp: playerHp,
+            lucidity: playerLucidity,
+            inventory: parsed.player?.inventory || [
+              { id: 'sword', name: notches > 36 ? `Lâmina do Ciclo ${notches + 1}` : 'Lâmina de Elza', icon: '⚔️', desc: getInitialSwordDescription(notches) },
+              { id: 'shield', name: 'Escudo de Carvalho', icon: '🛡️', desc: 'Defesa 14. Traz arranhões fundos de galhos retorcidos e névoa pesada.' }
+            ]
+          },
+          evidences: parsed.evidences || def.evidences,
+          progress: parsed.progress || def.progress,
+          history: parsed.history || []
+        };
+      } catch (e) {
+        console.warn('Erro ao carregar dados do localStorage:', e);
+        return null;
+      }
+    }
+
+    let gameState = loadSavedState() || createDefaultGameState();
+
+    function saveGameState() {
+      try {
+        const dataToSave = {
+          swordNotches: gameState.swordNotches,
+          unlockedMemories: gameState.unlockedMemories,
+          loopCount: gameState.loopCount,
+          justResetNarrative: gameState.justResetNarrative,
+          player: {
+            hp: gameState.player.hp,
+            lucidity: gameState.player.lucidity,
+            inventory: gameState.player.inventory
+          },
+          evidences: gameState.evidences,
+          progress: gameState.progress,
+          history: gameState.history
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function clearAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      gameState = createDefaultGameState();
+      addHistoryLog('Memórias apagadas. Oakhaven retornou ao início com 36 marcas na lâmina e o mistério preservado.');
+      saveGameState();
+      updateHUD();
+      renderInventoryDrawer();
+      renderHistoryDrawer();
+      renderEvidenceBoard();
+      renderSecretMemoriesDrawer();
+      renderHomeScreenInfo();
+      if (gameState.mode === 'solo') {
+        renderSoloChapter();
+      }
+    }
+
+    /* ==========================================================================
+       3. FUNÇÕES AUXILIARES DE LOG, HUD & GAVETAS
+       ========================================================================== */
+    function addHistoryLog(text, isGold = false) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      gameState.history.unshift({ time: timeStr, text, isGold });
+      renderHistoryDrawer();
+      saveGameState();
+    }
+
+    function modifyLucidity(delta) {
+      gameState.player.lucidity = Math.max(0, Math.min(100, gameState.player.lucidity + delta));
+      updateHUD();
+      sound.playTick(gameState.player.lucidity);
+
+      if (delta < 0) {
+        sound.playDejaVu();
+        addHistoryLog(`⚡ A névoa estremece sua mente: Lucidez em ${gameState.player.lucidity}%.`);
+      }
+      saveGameState();
+    }
+
+    function unlockEvidence(key) {
+      if (!gameState.evidences[key]) {
+        gameState.evidences[key] = true;
+        sound.playDejaVu();
+        addHistoryLog(`🔍 Nova pista revelada no painel!`, true);
+        renderEvidenceBoard();
+        updateHUD();
+        saveGameState();
+      }
+    }
+
+    function renderEvidenceBoard() {
+      const listEl = document.getElementById('evidenceBoardList');
+      if (!listEl) return;
+
+      const evs = [
+        {
+          id: 'bellTragedy',
+          unlocked: gameState.evidences.bellTragedy,
+          title: '🔔 As 10h17 na Torre',
+          desc: gameState.evidences.bellTragedy
+            ? 'Há vinte anos, às 10h17, o cabo do sino arrebentou por descuido de Elias. O bronze caiu sobre a escola e matou sua filha e outras crianças. Para calar a culpa, Elias mexeu no relógio e arrancou o luto da cabeça da vila inteira.'
+            : 'Ainda oculto: vasculhe a Cabana ou ouça o que a floresta esconde.'
+        },
+        {
+          id: 'cycleLoop',
+          unlocked: gameState.evidences.cycleLoop,
+          title: `🔄 As ${gameState.swordNotches} Marcas no Cabo`,
+          desc: gameState.evidences.cycleLoop
+            ? `Você já entrou em Oakhaven ${gameState.swordNotches} vezes. Em 20, forçou a peça de volta e viu a vila pirar de dor; em 16, quebrou a engrenagem e deixou todo mundo oco. Foi você mesma quem riscou o ferro e voltou no tempo.`
+            : 'Ainda oculto: olhe o reflexo na cachoeira ou preste atenção nos riscos da espada.'
+        },
+        {
+          id: 'capacitorLaw',
+          unlocked: gameState.evidences.capacitorLaw,
+          title: '⚙️ O Peso da Engrenagem',
+          desc: gameState.evidences.capacitorLaw
+            ? 'A Engrenagem Dourada segurou vinte anos de luto represado. Devolver de uma vez derruba a mente da vila; quebrar trava o tempo para sempre. Essa dor só dá pra soltar aos poucos.'
+            : 'Ainda oculto: confira os papéis da Cabana ou converse com Sylas.'
+        }
+      ];
+
+      listEl.innerHTML = evs.map(e => `
+        <div class="evidence-card ${e.unlocked ? 'discovered' : ''}">
+          <div class="evidence-card-title">
+            <span>${e.unlocked ? '✅' : '🔒'}</span>
+            <span>${e.title}</span>
+          </div>
+          <div class="evidence-card-desc">${e.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistoryDrawer() {
+      const listEl = document.getElementById('historyStreamList');
+      if (!listEl) return;
+      if (gameState.history.length === 0) {
+        listEl.innerHTML = '<div style="color: var(--text-muted); font-size: 13px;">Nenhum acontecimento registrado ainda.</div>';
+        return;
+      }
+      listEl.innerHTML = gameState.history.map(item => `
+        <div class="history-card ${item.isGold ? 'gold' : ''}">
+          <div class="history-time">${item.time}</div>
+          <div>${item.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderInventoryDrawer() {
+      const listEl = document.getElementById('inventoryItemsList');
+      if (!listEl) return;
+      listEl.innerHTML = gameState.player.inventory.map(item => `
+        <div class="inventory-item">
+          <span class="inventory-item-icon">${item.icon}</span>
+          <div class="inventory-item-details">
+            <span class="inventory-item-name">${item.name}</span>
+            <span class="inventory-item-desc">${item.desc}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    const secretMemoriesD10List = [
+      "O barulho seco do bronze batendo no telhado: o sino da torre despencando às 10h17 sobre a escola.",
+      "Elias de joelhos no Ciclo 22, segurando suas botas e implorando para você tirar a engrenagem de volta.",
+      "Sua própria mão riscando o 36º corte no cabo da espada ontem à noite, segundos antes de tudo apagar.",
+      "Uma moda que Bram toca na taverna — você já ouviu esse refrão no Ciclo 15, conversando com Sylas.",
+      "Os anciãos pingando cera vermelha num papel na cabana: 'Que a mata guarde o que não aguentamos carregar.'",
+      "Cheiro de lírio murcho e terra molhada: um enterro pequeno que ninguém na praça lembra que houve.",
+      "Ciclo 31: você quebrou a engrenagem e viu a quitandeira encarar uma maçã sem lembrar como se mastiga.",
+      "O peso da espada na sua mão parece familiar demais — você já apontou essa lâmina para a árvore 36 vezes.",
+      "Uma certeza incômoda: nenhuma espada vai resolver o que está errado nessa vila.",
+      "Clarão de lucidez: o relógio não parou hoje. Faz vinte anos que Oakhaven finge que as 10h17 nunca passaram."
+    ];
+
+    function renderSecretMemoriesDrawer() {
+      const panel = document.getElementById('secretMemoriesPanelContent');
+      if (!panel) return;
+
+      if (!gameState.unlockedMemories) {
+        panel.innerHTML = `
+          <div class="whisper-box" style="text-align: center; padding: 24px 16px;">
+            <div style="font-size: 32px; margin-bottom: 8px;">🔒</div>
+            <strong style="font-size: 14px; margin-bottom: 6px;">Memórias Bloqueadas na Névoa</strong>
+            <p style="color: var(--text-muted); font-size: 13px; line-height: 1.6;">
+              O cabo de sua espada traz <strong>${gameState.swordNotches} marcas</strong>, mas suas lembranças continuam adormecidas. Se você presenciar as consequências de um caminho extremo ou o tempo retroceder, este painel revelará os ciclos anteriores.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      panel.innerHTML = `
+        <div class="memories-stats-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 700; color: var(--gold-light); font-size: 14px;">⚡ Registro dos Ciclos Acumulados</span>
+            <span class="hud-badge" style="background: rgba(139, 92, 236, 0.2);">Lucidez 100%</span>
+          </div>
+          <p style="font-size: 12.5px; color: #cbd5e1; line-height: 1.5;">
+            Sua mente rompeu a névoa. As tentativas anteriores agora estão claras na sua memória.
+          </p>
+
+          <div class="memories-stats-grid">
+            <div class="memories-stat-box">
+              <div class="memories-stat-val">${gameState.swordNotches}</div>
+              <div class="memories-stat-lbl">Marcas no Cabo da Espada</div>
+            </div>
+            <div class="memories-stat-box">
+              <div class="memories-stat-val">20</div>
+              <div class="memories-stat-lbl">Tentativas à Força (Elias Desesperado)</div>
+            </div>
+            <div class="memories-stat-box">
+              <div class="memories-stat-val">16</div>
+              <div class="memories-stat-lbl">Tentativas de Destruição (Vila Congelada)</div>
+            </div>
+            <div class="memories-stat-box">
+              <div class="memories-stat-val">${gameState.loopCount}</div>
+              <div class="memories-stat-lbl">Retornos Nesta Sessão</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size: 13px; font-weight: 700; color: var(--gold-light); margin-top: 4px;">
+          🔮 Lembranças Resgatadas da Mente de Elza:
+        </div>
+
+        ${secretMemoriesD10List.map((text, idx) => `
+          <div class="memory-entry-card">
+            <strong>Memória #${idx + 1}</strong>
+            <div>"${text}"</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderHomeScreenInfo() {
+      const notchesChip = document.getElementById('homeNotchesCount');
+      const memoriesChip = document.getElementById('homeMemoriesStatusText');
+      const paradox = document.getElementById('homeParadoxText');
+      const subtitle = document.getElementById('homeSubtitleBadge');
+      const cta = document.getElementById('soloModeCardCta');
+
+      if (notchesChip) notchesChip.textContent = `${gameState.swordNotches} Marcas no Aço`;
+
+      if (memoriesChip) {
+        if (gameState.unlockedMemories) {
+          memoriesChip.textContent = `Memórias Desbloqueadas (${gameState.swordNotches} Ciclos)`;
+          memoriesChip.style.color = '#c084fc';
+        } else {
+          memoriesChip.textContent = 'Memórias Bloqueadas';
+          memoriesChip.style.color = 'var(--text-muted)';
+        }
+      }
+
+      if (paradox) {
+        if (gameState.unlockedMemories || gameState.loopCount > 0) {
+          paradox.innerHTML = `
+            “Você já viu o fim dar errado ${gameState.loopCount} vez(es). Agora são <strong>${gameState.swordNotches} marcas</strong> no cabo da espada — e a última ainda arde na mão. Desta vez, tente diferente.”
+          `;
+        } else {
+          paradox.innerHTML = `
+            “Trinta e seis marcas cravadas no cabo de uma espada que você não lembra de ter usado tantas vezes. O sino calou, e ninguém na praça sabe explicar por quê.”
+          `;
+        }
+      }
+
+      if (subtitle) {
+        subtitle.textContent = gameState.swordNotches > 36 
+          ? `O ${gameState.swordNotches + 1}º Ciclo de Oakhaven`
+          : 'O Mistério das 10h17 e o Ciclo 37';
+      }
+
+      if (cta) {
+        cta.textContent = gameState.swordNotches > 36 
+          ? `Entrar no Ciclo ${gameState.swordNotches + 1} →`
+          : 'Iniciar Ciclo 37 →';
+      }
+    }
+
+    function updateHUD() {
+      const hudEl = document.getElementById('hudHeader');
+      if (gameState.mode === 'home') {
+        hudEl.style.display = 'none';
+        document.getElementById('btnBackToHome').style.display = 'none';
+        renderHomeScreenInfo();
+        return;
+      }
+
+      hudEl.style.display = 'flex';
+      document.getElementById('btnBackToHome').style.display = 'inline-flex';
+
+      const badge = document.getElementById('hudModeBadge');
+      badge.textContent = gameState.mode === 'solo' ? `Ato ${gameState.progress.chapter}` : 'Guia do Mestre';
+
+      const notchesBadge = document.getElementById('hudNotchesBadge');
+      notchesBadge.textContent = `🗡️ ${gameState.swordNotches} Marcas`;
+      if (gameState.swordNotches > 36) notchesBadge.classList.add('hot');
+      else notchesBadge.classList.remove('hot');
+
+      const btnMem = document.getElementById('btnSecretMemories');
+      if (gameState.unlockedMemories) {
+        btnMem.classList.add('memories-unlocked');
+        btnMem.innerHTML = '🔮 Memórias <span>✨</span>';
+      } else {
+        btnMem.classList.remove('memories-unlocked');
+        btnMem.innerHTML = '📜 Memórias';
+      }
+
+      const hpPercent = Math.max(0, Math.min(100, (gameState.player.hp / gameState.player.maxHp) * 100));
+      const hpFill = document.getElementById('hudHpFill');
+      const hpText = document.getElementById('hudHpText');
+
+      hpFill.style.width = `${hpPercent}%`;
+      hpText.textContent = `${gameState.player.hp} / ${gameState.player.maxHp}`;
+
+      if (hpPercent <= 30) hpFill.classList.add('danger');
+      else hpFill.classList.remove('danger');
+
+      const lucPercent = Math.max(0, Math.min(100, gameState.player.lucidity));
+      const lucFill = document.getElementById('hudLucidityFill');
+      const lucText = document.getElementById('hudLucidityText');
+
+      lucFill.style.width = `${lucPercent}%`;
+      lucText.textContent = `${lucPercent}%`;
+
+      if (lucPercent <= 40) lucFill.classList.add('low');
+      else lucFill.classList.remove('low');
+
+      const count = Object.values(gameState.evidences).filter(Boolean).length;
+      const btnEv = document.getElementById('btnEvidenceBoard');
+      btnEv.textContent = `🔍 ${count}/3`;
+      if (count > 0) btnEv.classList.add('active-badge');
+      else btnEv.classList.remove('active-badge');
+    }
+
+    /* ==========================================================================
+       4. CONSOLE DE ROLAGEM DE DADOS (D20 ANIMADO)
+       ========================================================================== */
+    function rollD20Animated(bonus = 0, dc = 12, label = 'Teste de Desafio') {
+      return new Promise(resolve => {
+        const consoleCard = document.getElementById('soloDiceConsole');
+        const box = document.getElementById('soloDiceBox');
+        const formula = document.getElementById('soloDiceFormula');
+        const badge = document.getElementById('soloDiceBadge');
+
+        consoleCard.style.display = 'flex';
+        box.classList.add('rolling');
+        badge.style.display = 'none';
+        formula.textContent = `${label} vs CD ${dc}`;
+        sound.playDiceRoll();
+
+        let rollsCount = 0;
+        const interval = setInterval(() => {
+          box.textContent = Math.floor(Math.random() * 20) + 1;
+          rollsCount++;
+          if (rollsCount > 10) {
+            clearInterval(interval);
+            box.classList.remove('rolling');
+
+            const natural = Math.floor(Math.random() * 20) + 1;
+            box.textContent = natural;
+
+            const total = natural + bonus;
+            const success = total >= dc;
+
+            formula.innerHTML = `Dado: <strong>${natural}</strong> ${bonus >= 0 ? '+' : ''}${bonus} = <strong>${total}</strong> (CD ${dc})`;
+            badge.style.display = 'inline-block';
+            badge.className = `dice-outcome-badge ${success ? 'outcome-success' : 'outcome-fail'}`;
+            badge.textContent = success ? (natural === 20 ? 'Crítico Triunfal!' : 'Sucesso!') : (natural === 1 ? 'Falha Crítica!' : 'Falha');
+
+            if (success) sound.playFanfare();
+            else sound.playHit();
+
+            addHistoryLog(`Rolagem [${label}]: ${natural} + (${bonus}) = ${total} vs CD ${dc} -> ${success ? 'SUCESSO' : 'FALHA'}`);
+
+            setTimeout(() => {
+              resolve({ natural, total, success });
+            }, 1200);
+          }
+        }, 70);
+      });
+    }
+
+    /* ==========================================================================
+       5. MECÂNICA DO LOOP TEMPORAL & RESET DIEGÉTICO
+       ========================================================================== */
+    function triggerDiegeticReset(cause) {
+      sound.playRewind();
+
+      const overlay = document.getElementById('temporalRewindOverlay');
+      const callout = document.getElementById('rewindNotchCallout');
+
+      // Incrementa os riscos
+      gameState.swordNotches++;
+      const currentNotches = gameState.swordNotches;
+      gameState.loopCount++;
+
+      // Eleva a Lucidez para 100% e desbloqueia as memórias
+      gameState.player.lucidity = 100;
+      gameState.player.hp = 20;
+      gameState.unlockedMemories = true;
+
+      callout.innerHTML = `🗡️ Marcando a ${currentNotches}ª marca no metal... O aço ainda arde!`;
+      overlay.classList.add('active');
+
+      // Texto de reinício oficial
+      gameState.justResetNarrative = `Você olha para o cabo da espada. Agora são ${currentNotches} riscos no ferro — e o último ainda arde na palma da sua mão.`;
+
+      // Reseta o inventário para evitar chaves/diários duplicados entre ciclos
+      gameState.player.inventory = [
+        { id: 'sword', name: `Lâmina do Ciclo ${currentNotches + 1}`, icon: '⚔️', desc: getInitialSwordDescription(currentNotches) },
+        { id: 'shield', name: 'Escudo de Carvalho', icon: '🛡️', desc: 'Defesa 14. Cheio de arranhões fundos de galhos e pedra.' }
+      ];
+
+      // Reinicia os parâmetros da progressão para o Ato 0
+      gameState.progress.chapter = 1;
+      gameState.progress.route = null;
+      gameState.progress.hasCopperKey = false;
+      gameState.progress.hasDiary = false;
+      gameState.progress.hasTracksClue = false;
+      gameState.progress.solvedRiddle = false;
+      gameState.progress.shardsRead = 0;
+      gameState.progress.sylasState = 'neutro';
+      gameState.progress.endingType = null;
+
+      addHistoryLog(`⚡ O tempo retrocedeu após ${cause === 'reconnect' ? 'a dor desabar sobre a vila' : 'a destruição da engrenagem'}. Cabo da espada atualizado para ${currentNotches} marcas. Lucidez restaurada para 100%.`, true);
+      saveGameState();
+
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        renderInventoryDrawer();
+        renderEvidenceBoard();
+        renderSecretMemoriesDrawer();
+        updateHUD();
+        switchScreen('screenSolo');
+        renderSoloChapter();
+      }, 2300);
+    }
+
+    /* ==========================================================================
+       6. NARRATIVA E FLUXO DO MODO JOGO SOLO (CAPÍTULOS I A VI)
+       ========================================================================== */
+    function renderSoloChapter() {
+      const container = document.getElementById('soloNarrativeContainer');
+      const actions = document.getElementById('soloActionsContainer');
+      const battleArena = document.getElementById('soloBattleArena');
+      const diceConsole = document.getElementById('soloDiceConsole');
+
+      diceConsole.style.display = 'none';
+      battleArena.style.display = 'none';
+      actions.innerHTML = '';
+      updateHUD();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const isFogMadness = gameState.player.lucidity < 60;
+
+      switch (gameState.progress.chapter) {
+        case 0:
+          container.innerHTML = `
+            <div class="narrative-card">
+              <span class="chapter-tag">Ato 0 • Prólogo</span>
+              <h2 class="chapter-headline">🌫️ Os Portões de Oakhaven</h2>
+              <p class="narrative-text">
+                Cheiro de pinheiro molhado e ferrugem. Os portões de Oakhaven estão abertos no meio da névoa — sem guardas, sem passarinho, sem vento. Silêncio demais para uma vila viva.
+              </p>
+              <div class="whisper-box">
+                <strong>🌀 Sensação estranha</strong>
+                Você veio investigar por que a vila sumiu dos mapas. Mesmo assim, conhece cada rachadura dessa madeira. Você já passou por aqui.
+              </div>
+              <p class="narrative-text">
+                Sua mão vai automático para o cabo da espada — e o ferro parece mais gasto do que deveria.
+              </p>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            <button class="btn-action" id="btnExamineGates">
+              <div>
+                <strong>🔍 Olhar o chão perto do portão</strong>
+                <div style="font-size: 12px; color: var(--text-muted);">Ver se alguém entrou ou saiu faz pouco tempo.</div>
+              </div>
+              <span>➔</span>
+            </button>
+
+            <button class="btn-action gold-btn" id="btnEnterPlaza">
+              <div>
+                <strong>Entrar na praça de Oakhaven</strong>
+              </div>
+              <span>➔</span>
+            </button>
+          `;
+
+          document.getElementById('btnExamineGates').onclick = () => {
+            sound.playClick();
+            container.innerHTML += `
+              <div class="narrative-card" style="margin-top: 16px;">
+                <p class="narrative-text">
+                  Nenhuma pegada saindo da vila. Mas entrando, há dezenas delas sobrepostas na lama — todas com a mesma marca de sola. Você olha para a própria bota. São suas.
+                </p>
+              </div>
+            `;
+            document.getElementById('btnExamineGates').style.display = 'none';
+          };
+
+          document.getElementById('btnEnterPlaza').onclick = () => {
+            sound.playClick();
+            gameState.progress.chapter = 1;
+            renderSoloChapter();
+          };
+          break;
+
+        case 1:
+          let resetBannerHtml = '';
+          if (gameState.justResetNarrative) {
+            resetBannerHtml = `
+              <div class="loop-reset-banner">
+                <strong>⚡ O Tempo Voltou Atrás • Novo Ciclo</strong>
+                <p>"${gameState.justResetNarrative}"</p>
+              </div>
+            `;
+            gameState.justResetNarrative = null;
+            saveGameState();
+          }
+
+          const notches = gameState.swordNotches;
+          const swordObservationText = notches === 36
+            ? `Ao guardar a chave, seus dedos raspam no cabo da espada: <strong>36 riscos fundos no ferro</strong>. Você não lembra de ter feito nenhum — mas sabe que foi você.`
+            : `Você olha para o cabo da espada: <strong>${notches} riscos no ferro</strong>. O último ainda arde na mão, junto com o gosto amargo do que deu errado no ciclo passado.`;
+
+          container.innerHTML = `
+            ${resetBannerHtml}
+            <div class="narrative-card">
+              <span class="chapter-tag">Ato 0 • Capítulo I</span>
+              <h2 class="chapter-headline">🕰️ A Praça às 10h17</h2>
+              <p class="narrative-text">
+                A névoa bate na canela. No meio da praça, o relógio da torre está cravado nas <strong>10h17</strong>. Em volta, todo mundo conversa com um sorriso solto, leve demais — sem pressa, sem briga, sem nenhuma ruga de preocupação. Chega a dar agonia.
+              </p>
+              <div class="dialogue-box">
+                <strong>Bram na banca de frutas</strong>
+                Bram morde uma maçã vermelha e olha a pilha: "Vou levar uma dessas."<br>
+                A quitandeira sorri: "Moço, você acabou de pagar por essa na sua mão."<br>
+                Bram olha a maçã mordida e ri baixo: "Paguei? E já mordi? Que lugar esquisito... tudo fica leve quando ninguém lembra de ontem."
+              </div>
+              <div class="whisper-box">
+                <strong>🪕 Bram fala baixo com você</strong>
+                "Essa paz aí tá errada, Elza. Dor presa é que nem brasa em paiol fechado: se abafa, sufoca todo mundo; se escancara a porta de uma vez, pega fogo. Tem que soltar devagar."
+              </div>
+              <p class="narrative-text">
+                Um senhor vem tropeçando na sua direção. Casaco do avesso, um sapato diferente do outro, e um sorriso solto no rosto.
+              </p>
+              <div class="dialogue-box">
+                <strong>Mestre Elias</strong>
+                "Forasteiros! Passei vinte anos com uma pedra no peito... hoje acordei leve! Só que a torre travou nas 10h17. Deixaram esta chave e um bilhete na minha porta: <em>'A engrenagem não foi levada por maldade, mas por saudade. Procure onde a água canta.'</em> Vão lá buscar — se tiverem coragem de me devolver o peso que eu esqueci."
+              </div>
+              <p class="narrative-text">
+                ${swordObservationText}
+              </p>
+              ${isFogMadness ? `
+                <div class="whisper-box">
+                  <strong>🌀 Flash de memória</strong>
+                  Você reconhece essa letra. Elias escreveu esse bilhete para si mesmo antes de esquecer tudo.
+                </div>
+              ` : ''}
+              <div class="reward-pill">🔑 Recebido: Chave de Cobre de Elias & Bilhete</div>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            ${gameState.evidences.cycleLoop ? `
+              <button class="btn-action" id="btnAskBram">
+                <div>
+                  <strong>💬 Falar com Bram sobre o dia repetindo</strong>
+                  <div style="font-size: 12px; color: var(--purple-mist);">Você já sabe que esse não é o primeiro ciclo.</div>
+                </div>
+                <span>➔</span>
+              </button>
+            ` : ''}
+            <button class="btn-action gold-btn" id="btnAdvanceCap1">
+              <div>
+                <strong>Seguir para as trilhas da floresta</strong>
+              </div>
+              <span>➔</span>
+            </button>
+          `;
+
+          if (document.getElementById('btnAskBram')) {
+            document.getElementById('btnAskBram').onclick = () => {
+              sound.playClick();
+              container.innerHTML += `
+                <div class="narrative-card" style="margin-top: 16px; border-left: 3px solid var(--purple-mist);">
+                  <div class="dialogue-box">
+                    <strong>Você e Bram</strong>
+                    "Bram, a gente já teve essa conversa. Eu já vim aqui antes... muitas vezes."<br><br>
+                    Bram para de mastigar. O sorriso some por um segundo. Ele olha pra própria mão, depois pra torre.<br>
+                    "Todo músico percebe quando tá tocando o mesmo compasso de novo, Elza. Só que no fim a corda sempre arrebenta. Se você já conhece o caminho, tomara que saiba onde não pisar dessa vez."
+                  </div>
+                </div>
+              `;
+              document.getElementById('btnAskBram').style.display = 'none';
+            };
+          }
+
+          document.getElementById('btnAdvanceCap1').onclick = () => {
+            sound.playClick();
+            if (!gameState.progress.hasCopperKey) {
+              gameState.progress.hasCopperKey = true;
+              gameState.player.inventory.push({
+                id: 'copper_key',
+                name: 'Chave de Cobre de Elias',
+                icon: '🔑',
+                desc: 'Feita pelo próprio relojoeiro antes de entregar a engrenagem a Sylas.'
+              });
+              gameState.player.inventory.push({
+                id: 'elias_note',
+                name: 'Bilhete das 10h17',
+                icon: '📜',
+                desc: '“Não foi levada por maldade, mas por saudade. Procure onde a água canta.”'
+              });
+              renderInventoryDrawer();
+              addHistoryLog('Elza recebeu a Chave de Cobre e o Bilhete de Elias.', true);
+            }
+            gameState.progress.chapter = 2;
+            renderSoloChapter();
+          };
+          break;
+
+        case 2:
+          container.innerHTML = `
+            <div class="narrative-card">
+              <span class="chapter-tag">Ato 1 • Capítulo II</span>
+              <h2 class="chapter-headline">🌲 A Encruzilhada</h2>
+              <p class="narrative-text">
+                Onde as cercas da vila morrem no mato, a trilha abre em duas.
+              </p>
+              <div class="dialogue-box">
+                <strong>Bram aponta os dois lados</strong>
+                "Pra esquerda, a oficina velha do Elias. Pra direita, tem barulho de cachoeira — só que batendo num ritmo certinho demais, quase um tique-taque. Onde você quer mexer primeiro?"
+              </div>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            <button class="btn-action" id="btnChooseCabin">
+              <div>
+                <strong>🏡 Entrar na Cabana de Elias</strong>
+                <div style="font-size: 12px; color: var(--text-muted);">Vasculhar as plantas do relógio e os papéis da oficina.</div>
+              </div>
+              <span>➔</span>
+            </button>
+
+            <button class="btn-action" id="btnChooseWaterfall">
+              <div>
+                <strong>🌊 Descer até a Cachoeira</strong>
+                <div style="font-size: 12px; color: var(--text-muted);">Ver o que está fazendo a água bater no ritmo do relógio.</div>
+              </div>
+              <span>➔</span>
+            </button>
+          `;
+
+          document.getElementById('btnChooseCabin').onclick = () => {
+            sound.playClick();
+            gameState.progress.route = 'cabana';
+            gameState.progress.hasDiary = true;
+            unlockEvidence('bellTragedy');
+            unlockEvidence('capacitorLaw');
+            modifyLucidity(-10);
+
+            gameState.player.inventory.push({
+              id: 'diary',
+              name: 'Plantas do Relógio e Acordo da Vila',
+              icon: '📖',
+              desc: 'Papéis mostrando que os anciãos entregaram a engrenagem a Sylas para fugir do luto do sino.'
+            });
+            renderInventoryDrawer();
+            addHistoryLog('Cabana de Elias: plantas revelam que a peça absorveu o luto da vila, e há cortes da sua espada na bancada.', true);
+            gameState.progress.chapter = 3;
+            renderSoloChapter();
+          };
+
+          document.getElementById('btnChooseWaterfall').onclick = () => {
+            sound.playClick();
+            gameState.progress.route = 'cachoeira';
+            gameState.progress.hasTracksClue = true;
+            unlockEvidence('cycleLoop');
+            unlockEvidence('bellTragedy');
+            modifyLucidity(-10);
+
+            gameState.player.inventory.push({
+              id: 'tracks',
+              name: 'Reflexo da Cachoeira',
+              icon: '✨',
+              desc: 'A água mostrou você mesma diante da árvore em tentativas passadas.'
+            });
+            renderInventoryDrawer();
+            addHistoryLog('Cachoeira: a água pulsa no ritmo das 10h17 e refletiu dezenas de tentativas passadas suas.', true);
+            gameState.progress.chapter = 3;
+            renderSoloChapter();
+          };
+          break;
+
+        case 3:
+          const isFromCabin = gameState.progress.route === 'cabana';
+          const bonusRoute = !isFromCabin ? 2 : 0;
+          const sensoryMemoryText = isFromCabin
+            ? `Você ainda sente o cheiro de mofo da cabana. Na bancada de carvalho, os cortes de espada <strong>batiam certinho com a largura da sua lâmina</strong>. Você já brigou naquela sala, mesmo sem lembrar quando.`
+            : `O barulho da cachoeira não sai da sua cabeça. A água subia ao contrário a cada batida do relógio — e no poço você viu dezenas de reflexos seus diante da Árvore Milenar: uns caindo na briga, outros quebrando a engrenagem e apagando a vila inteira.`;
+
+          container.innerHTML = `
+            <div class="narrative-card">
+              <span class="chapter-tag">Ato 2 • Capítulo III</span>
+              <h2 class="chapter-headline">🌫️ A Mata dos Sussurros</h2>
+              <p class="narrative-text">
+                ${sensoryMemoryText}
+              </p>
+              <p class="narrative-text">
+                Bastam dez passos dentro da mata para o vento sumir. A névoa fica roxa perto das raízes.
+              </p>
+              <div class="dialogue-box">
+                <strong>Vozes na névoa</strong>
+                <em>"Elza... pra que voltar sempre pra acordar a gente? O sino caiu... a culpa foi nossa..."</em><br>
+                Bram puxa a adaga e encosta as costas nas suas: "Não é bicho, Elza. É a culpa dessa vila tomando forma."
+              </div>
+              <p class="narrative-text">
+                O chão estala sob as botas como cabo de aço esticado demais.
+              </p>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            <button class="btn-action gold-btn" id="btnTestForest">
+              <div>
+                <strong>🎲 Cortar caminho pela névoa ${bonusRoute ? '<span style="color:var(--cyan-temporal);">(+2 da Cachoeira)</span>' : ''}</strong>
+                <div style="font-size: 12px; color: var(--text-muted);">Teste de Sobrevivência (CD 12)</div>
+              </div>
+              <span>⚡</span>
+            </button>
+          `;
+
+          document.getElementById('btnTestForest').onclick = async () => {
+            document.getElementById('btnTestForest').disabled = true;
+            const res = await rollD20Animated(bonusRoute, 12, 'Travessia da Mata');
+
+            if (res.success) {
+              container.innerHTML += `
+                <div class="narrative-card" style="border-color: var(--success); margin-top: 14px;">
+                  <h3 style="color: #34d399; font-family: var(--font-display);">🌿 Trilha limpa!</h3>
+                  <p class="narrative-text">
+                    Você ignora as vozes, puxa Bram pelo braço e encontra a trilha seca que dá direto na Árvore Milenar.
+                  </p>
+                </div>
+              `;
+              actions.innerHTML = `
+                <button class="btn-action gold-btn" id="btnProceedToCap4">
+                  <span>Seguir para a Árvore Milenar</span>
+                  <span>➔</span>
+                </button>
+              `;
+              document.getElementById('btnProceedToCap4').onclick = () => {
+                sound.playClick();
+                gameState.progress.chapter = 4;
+                renderSoloChapter();
+              };
+            } else {
+              modifyLucidity(-15);
+              container.innerHTML += `
+                <div class="narrative-card" style="border-color: var(--purple-mist); margin-top: 14px;">
+                  <h3 style="color: #c084fc; font-family: var(--font-display);">👻 Os Ecos Fecham a Trilha</h3>
+                  <p class="narrative-text">
+                    A névoa fecha de vez. Duas figuras saem do chão molhado: o <strong>Eco de Elias</strong>, com as mãos nos ouvidos gritando pelo sino, e o <strong>Eco do Ciclo 36</strong> — vestindo a sua própria armadura!
+                  </p>
+                </div>
+              `;
+              startSoloBattle('echoes');
+            }
+          };
+          break;
+
+        case 4:
+          unlockEvidence('cycleLoop');
+          unlockEvidence('capacitorLaw');
+          container.innerHTML = `
+            <div class="narrative-card">
+              <span class="chapter-tag">Ato 3 • Capítulo IV</span>
+              <h2 class="chapter-headline">🌳 A Tranca da Árvore Milenar</h2>
+              <p class="narrative-text">
+                No meio da clareira, uma árvore enorme de casca prateada guarda uma porta com três discos de bronze. Elias montou essa tranca para ninguém tocar na engrenagem sem saber o que realmente aconteceu na vila.
+              </p>
+              <div class="gear-lock-stage">
+                <div class="gear-dial-row">
+                  <span class="gear-dial-label">1º Disco: A Hora do Acidente</span>
+                  <select class="gear-dial-select" id="dialHour">
+                    <option value="none">Escolha...</option>
+                    <option value="08:00">08h00 (Abertura do Mercado)</option>
+                    <option value="10:17">10h17 (A Queda do Sino)</option>
+                    <option value="12:00">12h00 (Meio-dia)</option>
+                  </select>
+                </div>
+
+                <div class="gear-dial-row">
+                  <span class="gear-dial-label">2º Disco: O Que a Vila Pagou</span>
+                  <select class="gear-dial-select" id="dialPrice">
+                    <option value="none">Escolha...</option>
+                    <option value="ouro">O Ouro da Província</option>
+                    <option value="memoria">A Memória e o Luto da Vila</option>
+                    <option value="sangue">O Sangue dos Inocentes</option>
+                  </select>
+                </div>
+
+                <div class="gear-dial-row">
+                  <span class="gear-dial-label">3º Disco: Como Sair Disso</span>
+                  <select class="gear-dial-select" id="dialCure">
+                    <option value="none">Escolha...</option>
+                    <option value="forca">Força Bruta</option>
+                    <option value="esquecimento">Esquecer para Sempre</option>
+                    <option value="escapamento">Encarar a Dor aos Poucos (A Canção)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="whisper-box">
+                <strong>🪕 Bram observa os discos</strong>
+                "Olha as marcas em volta... são as três coisas que Elias tinha medo de esquecer: a hora, o preço e o único jeito de não piorar tudo."
+              </div>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            <button class="btn-action gold-btn" id="btnUnlockDials">
+              <div>
+                <strong>⚙️ Girar os discos de bronze</strong>
+              </div>
+              <span>🔓</span>
+            </button>
+            <button class="btn-action" id="btnBramDeduce">
+              <div>
+                <strong>🪕 Pedir ajuda a Bram</strong>
+                <div style="font-size: 12px; color: var(--text-muted);">Deixar o bardo ajustar os discos com você.</div>
+              </div>
+              <span>💡</span>
+            </button>
+            <button class="btn-action danger-btn" id="btnForceLock">
+              <div>
+                <strong>💥 Arrombar a porta no chute (CD 12)</strong>
+              </div>
+              <span>🔨</span>
+            </button>
+          `;
+
+          document.getElementById('btnUnlockDials').onclick = () => {
+            const h = document.getElementById('dialHour').value;
+            const p = document.getElementById('dialPrice').value;
+            const c = document.getElementById('dialCure').value;
+
+            if (h === '10:17' && p === 'memoria' && c === 'escapamento') {
+              sound.playFanfare();
+              gameState.progress.solvedRiddle = true;
+              addHistoryLog('Elza abriu a tranca de bronze da Árvore Milenar.', true);
+              openTreeDoor();
+            } else {
+              sound.playHit();
+              showGameToast('Os discos travam com um estalo seco. Alguma das três respostas está errada.', 'danger');
+            }
+          };
+
+          document.getElementById('btnBramDeduce').onclick = () => {
+            sound.playClick();
+            document.getElementById('dialHour').value = '10:17';
+            document.getElementById('dialPrice').value = 'memoria';
+            document.getElementById('dialCure').value = 'escapamento';
+            showGameToast('Bram gira os discos: "10h17 foi o sino. O preço foi a memória. E a saída é encarar a dor aos poucos."', 'info');
+          };
+
+          document.getElementById('btnForceLock').onclick = async () => {
+            document.getElementById('btnForceLock').disabled = true;
+            const res = await rollD20Animated(2, 12, 'Arrombar Tranca de Bronze');
+            if (res.success) {
+              addHistoryLog('Elza arrombou a tranca com o escudo.');
+              openTreeDoor();
+            } else {
+              gameState.player.hp = Math.max(1, gameState.player.hp - 2);
+              modifyLucidity(-10);
+              updateHUD();
+              addHistoryLog('A tranca deu um choque seco (Elza perdeu 2 PV).');
+              showGameToast('A tranca revida com um choque seco! Você perde 2 PV.', 'danger');
+              document.getElementById('btnForceLock').disabled = false;
+            }
+          };
+          break;
+
+        case 5:
+          unlockEvidence('capacitorLaw');
+          const currentNotchesCount = gameState.swordNotches;
+          const nextCycleNumber = currentNotchesCount + 1;
+
+          container.innerHTML = `
+            <div class="narrative-card">
+              <span class="chapter-tag">Ato 4 & 5 • Capítulo V</span>
+              <h2 class="chapter-headline">🌲 Sylas e a Engrenagem</h2>
+              <p class="narrative-text">
+                Lá dentro o ar é quente e cheira a resina. No centro, a <strong>Engrenagem Dourada</strong> flutua vibrando alto, pesada com vinte anos de luto represado.
+              </p>
+              <p class="narrative-text">
+                Na frente dela está Sylas — alto, feito de casca velha e folhas que se mexem devagar. Ele não saca nada. Só olha para você com cansaço.
+              </p>
+              <div class="dialogue-box">
+                <strong>Sylas</strong>
+                "${nextCycleNumber} vezes, Elza. Esse chão já decorou o peso da sua bota. Nas vezes em que você me derrubou e enfiou a peça na torre à força, vinte anos de culpa caíram na cabeça de Elias num segundo — e você mesma correu pra voltar no tempo. Nas outras, você quebrou a engrenagem e deixou a vila inteira sorrindo pro vazio.<br><br>
+                E agora, no Ciclo ${nextCycleNumber}? Vai fazer igual ou pensou em alguma coisa que preste?"
+              </div>
+              <div class="whisper-box">
+                <strong>🪕 Bram cutuca seu ombro</strong>
+                "Se a gente devolver na marra, quebra todo mundo. Se quebrar a peça, mata o amanhã. Me deixa tocar na praça enquanto a engrenagem gira devagar — música segura o tranco melhor que ferro."
+              </div>
+            </div>
+          `;
+
+          actions.innerHTML = `
+            <button class="btn-action purple-btn" id="btnSylasPoetic">
+              <div>
+                <strong>🕊️ Propor um acordo a Sylas</strong>
+                <div style="font-size:12px; color:#ddd6fe;">Devolver a peça devagar enquanto Bram conduz a vila pelas canções.</div>
+              </div>
+              <span>✨</span>
+            </button>
+
+            <button class="btn-action gold-btn" id="btnSylasRestore">
+              <div>
+                <strong>🕰️ Pegar a peça e encaixar na torre à força</strong>
+                <div style="font-size:12px; color:var(--text-muted);">Devolver tudo de uma vez e encerrar o serviço.</div>
+              </div>
+              <span>⚡</span>
+            </button>
+
+            <button class="btn-action danger-btn" id="btnSylasDestroy">
+              <div>
+                <strong>💥 Quebrar a Engrenagem Dourada</strong>
+                <div style="font-size:12px; color:#fca5a5;">Acabar com a dor de vez, mesmo que o relógio nunca mais ande.</div>
+              </div>
+              <span>🌑</span>
+            </button>
+
+            <button class="btn-action" id="btnSylasDuel">
+              <div>
+                <strong>⚔️ Sacar a espada contra Sylas</strong>
+                <div style="font-size:12px; color:var(--text-muted);">Resolver no braço e tomar a engrenagem.</div>
+              </div>
+              <span>🗡️</span>
+            </button>
+          `;
+
+          document.getElementById('btnSylasPoetic').onclick = () => {
+            sound.playFanfare();
+            gameState.progress.sylasState = 'acordo';
+            gameState.progress.endingType = 'agreement';
+            addHistoryLog(`Elza e Bram fecharam o acordo com Sylas no Ciclo ${nextCycleNumber}.`, true);
+            gameState.progress.chapter = 6;
+            renderSoloChapter();
+          };
+
+          document.getElementById('btnSylasRestore').onclick = () => {
+            sound.playClick();
+            gameState.progress.sylasState = 'pacificado';
+            gameState.progress.endingType = 'reconnect';
+            addHistoryLog('Elza forçou a engrenagem de volta na torre.');
+            gameState.progress.chapter = 6;
+            renderSoloChapter();
+          };
+
+          document.getElementById('btnSylasDestroy').onclick = () => {
+            sound.playHit();
+            gameState.progress.sylasState = 'destruido';
+            gameState.progress.endingType = 'destroy';
+            addHistoryLog('Elza despedaçou a Engrenagem Dourada.');
+            gameState.progress.chapter = 6;
+            renderSoloChapter();
+          };
+
+          document.getElementById('btnSylasDuel').onclick = () => {
+            sound.playHit();
+            startSoloBattle('sylas');
+          };
+          break;
+
+        case 6:
+          renderSoloEnding();
+          break;
+      }
+    }
+
+    function openTreeDoor() {
+      const container = document.getElementById('soloNarrativeContainer');
+      const actions = document.getElementById('soloActionsContainer');
+      container.innerHTML += `
+        <div class="narrative-card" style="border-color: var(--gold-primary); margin-top: 14px;">
+          <h3 style="color: var(--gold-light); font-family: var(--font-display);">🔓 A Porta Cede</h3>
+          <p class="narrative-text">
+            Os três discos estalam no lugar. A casca prateada abre para dentro e um som baixo sobe do fundo do tronco:
+          </p>
+          <div class="dialogue-box" style="text-align: center; letter-spacing: 2px;">
+            <strong>TIC... TAC... TIC... TAC...</strong>
+          </div>
+        </div>
+      `;
+      actions.innerHTML = `
+        <button class="btn-action gold-btn" id="btnEnterTree">
+          <div>
+            <strong>Entrar na Árvore Milenar</strong>
+          </div>
+          <span>➔</span>
+        </button>
+      `;
+      document.getElementById('btnEnterTree').onclick = () => {
+        sound.playClick();
+        gameState.progress.chapter = 5;
+        renderSoloChapter();
+      };
+    }
+
+    /* ==========================================================================
+       7. ARENA DE COMBATE EXPRESSIVO
+       ========================================================================== */
+    function startSoloBattle(battleType) {
+      gameState.battle.active = true;
+      gameState.battle.type = battleType;
+      gameState.battle.round = 1;
+      gameState.battle.playerDefending = false;
+
+      const arena = document.getElementById('soloBattleArena');
+      const shardsZone = document.getElementById('battleShardsContainer');
+      arena.style.display = 'flex';
+      shardsZone.style.display = 'none';
+      shardsZone.innerHTML = '';
+      document.getElementById('soloActionsContainer').innerHTML = '';
+
+      if (battleType === 'echoes') {
+        document.getElementById('battleArenaTitle').textContent = '👻 O Confronto com a Culpa';
+        gameState.battle.enemies = [
+          { id: 1, name: 'Eco de Elias (Sino das 10h17)', maxHp: 8, hp: 8, def: 12, dmg: 3, isEcho: true },
+          { id: 2, name: `Eco do Ciclo 36 (${gameState.swordNotches} Marcas)`, maxHp: 8, hp: 8, def: 12, dmg: 3, isEcho: true }
+        ];
+      } else if (battleType === 'sylas') {
+        document.getElementById('battleArenaTitle').textContent = '🌲 Duelo com Sylas';
+        shardsZone.style.display = 'flex';
+        gameState.battle.enemies = [
+          { id: 1, name: 'Sylas, Guardião da Floresta', maxHp: 20, hp: 20, def: 14, dmg: 5, isEcho: false }
+        ];
+      }
+
+      renderBattleArena();
+    }
+
+    function renderBattleArena() {
+      const container = document.getElementById('battleEnemiesContainer');
+      document.getElementById('battleRoundTracker').textContent = `Rodada ${gameState.battle.round}`;
+
+      container.innerHTML = gameState.battle.enemies.map(en => {
+        const hpPct = Math.max(0, (en.hp / en.maxHp) * 100);
+        const isDead = en.hp <= 0;
+        return `
+          <div class="enemy-card ${isDead ? 'dead' : ''}" id="enemyCard_${en.id}">
+            <div class="enemy-top">
+              <span style="color: ${isDead ? 'var(--text-dim)' : '#fff'}; font-weight:700;">
+                ${isDead ? '💀' : (en.isEcho ? '👻' : '🌲')} ${en.name}
+              </span>
+              <span style="color: var(--gold-light);">${Math.max(0, en.hp)} / ${en.maxHp} PV</span>
+            </div>
+            <div class="hp-bar-enemy">
+              <div class="hp-fill-enemy ${en.isEcho ? 'echo' : ''}" style="width: ${hpPct}%;"></div>
+            </div>
+            <div class="enemy-stats-row">
+              <span>Defesa: ${en.def}</span>
+              <span>Dano: ${en.dmg}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function logCombat(text, type = '') {
+      const box = document.getElementById('combatLogBox');
+      const item = document.createElement('div');
+      item.className = `log-item ${type}`;
+      item.innerHTML = text;
+      box.appendChild(item);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function spawnMemoryShard(shardIndex) {
+      const shardsZone = document.getElementById('battleShardsContainer');
+      const shardData = [
+        { title: '💎 Lembrança I: O Sino', text: 'Elias parado, congelado, vendo o cabo arrebentar e o sino cair sobre o telhado da escola.' },
+        { title: '💎 Lembrança II: O Pedido', text: 'Os anciãos chorando diante de Sylas: "Guarda essa peça. A gente não aguenta olhar na cara dos pais."' },
+        { title: '💎 Lembrança III: A Música', text: 'Bram falando baixo: "A gente não esquece quem perdeu. Só aprende a falar o nome sem desabar."' }
+      ];
+
+      if (shardIndex < shardData.length && !document.getElementById(`shardBtn_${shardIndex}`)) {
+        const btn = document.createElement('button');
+        btn.id = `shardBtn_${shardIndex}`;
+        btn.className = 'memory-shard-btn';
+        btn.innerHTML = `<span>✨ ${shardData[shardIndex].title}</span> <span>(Ver)</span>`;
+        btn.onclick = () => {
+          sound.playDejaVu();
+          showGameToast(`${shardData[shardIndex].title}: ${shardData[shardIndex].text}`, 'info');
+          gameState.progress.shardsRead++;
+          logCombat(`📖 <strong>${shardData[shardIndex].title}:</strong> ${shardData[shardIndex].text}`, 'mind');
+        };
+        shardsZone.appendChild(btn);
+      }
+    }
+
+    document.getElementById('btnCombatAttack').onclick = async () => {
+      sound.playClick();
+      disableCombatButtons(true);
+
+      const target = gameState.battle.enemies.find(e => e.hp > 0);
+      if (!target) return;
+
+      const attackRoll = Math.floor(Math.random() * 20) + 1;
+      const totalAttack = attackRoll + gameState.player.attackBonus;
+      sound.playDiceRoll();
+
+      if (totalAttack >= target.def) {
+        const dmg = Math.floor(Math.random() * gameState.player.damageDice) + 1;
+        target.hp -= dmg;
+        sound.playHit();
+        logCombat(`🗡️ Elza atingiu ${target.name}! Rolou ${attackRoll}+5=${totalAttack} vs Def ${target.def} ➔ Causa <strong>${dmg} de dano</strong>!`, 'player-hit');
+
+        if (gameState.battle.type === 'sylas') {
+          spawnMemoryShard(Math.min(2, Math.floor((20 - target.hp) / 6)));
+        }
+      } else {
+        logCombat(`💨 O golpe de Elza raspou no alvo sem causar dano em ${target.name} (${attackRoll}+5=${totalAttack} vs Def ${target.def}).`, '');
+      }
+
+      renderBattleArena();
+
+      const allDead = gameState.battle.enemies.every(e => e.hp <= 0);
+      if (allDead) {
+        finishBattle(true);
+      } else {
+        setTimeout(enemyTurn, 900);
+      }
+    };
+
+    document.getElementById('btnCombatMind').onclick = async () => {
+      sound.playClick();
+      disableCombatButtons(true);
+
+      const target = gameState.battle.enemies.find(e => e.hp > 0);
+      if (!target) return;
+
+      const roll = Math.floor(Math.random() * 20) + 1;
+      const total = roll + gameState.player.charismaBonus;
+      sound.playDiceRoll();
+
+      if (total >= 12) {
+        sound.playFanfare();
+        const mindDmg = Math.floor(Math.random() * 6) + 3;
+        target.hp -= mindDmg;
+        modifyLucidity(5);
+        logCombat(`🧠 Elza encarou ${target.name} sem recuar (${roll}+3=${total} vs CD 12)! Causa <strong>${mindDmg} de dano</strong> (+5% Lucidez).`, 'mind');
+
+        if (gameState.battle.type === 'sylas') {
+          spawnMemoryShard(Math.min(2, Math.floor((20 - target.hp) / 6)));
+        }
+      } else {
+        modifyLucidity(-5);
+        logCombat(`🌀 A voz de ${target.name} atravessou a guarda de Elza (${roll}+3=${total} vs CD 12). -5% de Lucidez.`, 'enemy-hit');
+      }
+
+      renderBattleArena();
+
+      const allDead = gameState.battle.enemies.every(e => e.hp <= 0);
+      if (allDead) {
+        finishBattle(true);
+      } else {
+        setTimeout(enemyTurn, 900);
+      }
+    };
+
+    document.getElementById('btnCombatParry').onclick = () => {
+      sound.playClick();
+      disableCombatButtons(true);
+      gameState.battle.playerDefending = true;
+      logCombat(`🛡️ Elza firma o escudo de carvalho e se defende! Defesa aumentada para ${gameState.player.defense + 2} nesta rodada!`, 'crit');
+      setTimeout(enemyTurn, 700);
+    };
+
+    function enemyTurn() {
+      const currentDef = gameState.player.defense + (gameState.battle.playerDefending ? 2 : 0);
+      gameState.battle.playerDefending = false;
+
+      const livingEnemies = gameState.battle.enemies.filter(e => e.hp > 0);
+      livingEnemies.forEach(en => {
+        const roll = Math.floor(Math.random() * 20) + 1;
+        if (roll >= currentDef) {
+          const dmg = en.dmg;
+          gameState.player.hp = Math.max(0, gameState.player.hp - dmg);
+          sound.playHit();
+          logCombat(`💥 ${en.name} desferiu um golpe contra Elza (${roll} vs Def ${currentDef}) causando <strong>${dmg} de dano</strong>!`, 'enemy-hit');
+          document.body.classList.add('hit-flash');
+          setTimeout(() => document.body.classList.remove('hit-flash'), 400);
+        } else {
+          logCombat(`🛡️ O ataque de ${en.name} bateu no escudo e foi desviado!`, '');
+        }
+      });
+
+      updateHUD();
+      gameState.battle.round++;
+      document.getElementById('battleRoundTracker').textContent = `Rodada ${gameState.battle.round}`;
+
+      if (gameState.player.hp <= 0) {
+        finishBattle(false);
+      } else {
+        disableCombatButtons(false);
+      }
+    }
+
+    function disableCombatButtons(disabled) {
+      document.getElementById('btnCombatAttack').disabled = disabled;
+      document.getElementById('btnCombatMind').disabled = disabled;
+      document.getElementById('btnCombatParry').disabled = disabled;
+    }
+
+    function finishBattle(victory) {
+      gameState.battle.active = false;
+      const arena = document.getElementById('soloBattleArena');
+      const actions = document.getElementById('soloActionsContainer');
+
+      if (victory) {
+        sound.playFanfare();
+        if (gameState.battle.type === 'echoes') {
+          addHistoryLog('Elza superou os ecos do passado com firmeza e lucidez!', true);
+          logCombat('✨ Os ecos de Elias e do ciclo anterior se desfazem em névoa serena. A Árvore Milenar aguarda!', 'crit');
+          actions.innerHTML = `
+            <button class="btn-action gold-btn" id="btnAfterEchoes">
+              <span>Avançar para a Árvore Milenar</span>
+              <span>➔</span>
+            </button>
+          `;
+          document.getElementById('btnAfterEchoes').onclick = () => {
+            arena.style.display = 'none';
+            gameState.progress.chapter = 4;
+            renderSoloChapter();
+          };
+        } else if (gameState.battle.type === 'sylas') {
+          gameState.progress.sylasState = 'derrotado';
+          gameState.progress.endingType = 'reconnect';
+          addHistoryLog('Sylas recuou exausto perante a espada de Elza.');
+          actions.innerHTML = `
+            <button class="btn-action gold-btn" id="btnAfterSylas">
+              <span>Pegar a Engrenagem Dourada e Voltar à Torre</span>
+              <span>➔</span>
+            </button>
+          `;
+          document.getElementById('btnAfterSylas').onclick = () => {
+            arena.style.display = 'none';
+            gameState.progress.chapter = 6;
+            renderSoloChapter();
+          };
+        }
+      } else {
+        gameState.progress.endingType = 'defeat';
+        addHistoryLog('Elza tombou perante a névoa...', false);
+        actions.innerHTML = `
+          <button class="btn-action danger-btn" id="btnRevive">
+            <span>💀 Seus pontos de vida se esgotaram. Tentar este combate de novo?</span>
+            <span>🔄</span>
+          </button>
+        `;
+        document.getElementById('btnRevive').onclick = () => {
+          gameState.player.hp = 20;
+          gameState.player.lucidity = 70;
+          updateHUD();
+          arena.style.display = 'none';
+          renderSoloChapter();
+        };
+      }
+    }
+
+    /* ==========================================================================
+       8. EPÍLOGO, FINAIS A/B COM DECISÃO DE LOOP & FINAL C
+       ========================================================================== */
+    function renderSoloEnding() {
+      const container = document.getElementById('soloNarrativeContainer');
+      const actions = document.getElementById('soloActionsContainer');
+
+      const endingType = gameState.progress.endingType;
+
+      if (endingType === 'agreement') {
+        // FINAL C (Vitorioso — O Acordo)
+        container.innerHTML = `
+          <div class="narrative-card" style="border-color: var(--gold-primary); text-align: center;">
+            <span class="chapter-tag" style="background: rgba(229, 184, 66, 0.2); color: var(--gold-light);">
+              Epílogo • O Fim do Ciclo
+            </span>
+            <h2 class="chapter-headline" style="justify-content: center; color: var(--gold-light);">
+              🪕 10h18 em Oakhaven
+            </h2>
+            <p class="narrative-text" style="text-align: left;">
+              Dessa vez ninguém sacou espada nem quebrou nada. Sylas desceu da árvore com a Engrenagem Dourada nas mãos e a encaixou devagar no eixo da torre, enquanto Bram sentava na fonte e começava a cantar os nomes que a vila tinha tentado apagar.
+            </p>
+            <p class="narrative-text" style="text-align: left;">
+              O ponteiro grande tremeu — e avançou para <strong>10h18</strong>. A névoa roxa foi subindo até sumir no céu cinzento. Na praça, Mestre Elias lembrou da filha de uma vez só, mas não estava sozinho: a quitandeira segurou o braço dele, Bram não parou a moda, e o choro que veio foi de saudade — não de loucura.
+            </p>
+            <p class="narrative-text" style="text-align: left;">
+              Pela primeira vez em vinte anos, o dia andou.
+            </p>
+            <div class="dialogue-box" style="text-align: left;">
+              <strong>Bram olha para o relógio</strong>
+              "Vai doer um bom tempo ainda, Elza. Mas agora eles têm amanhã."
+            </div>
+            <p class="narrative-text" style="text-align: left; font-style: italic; color: #bae6fd;">
+              Você guarda a espada na bainha. Os ${gameState.swordNotches} riscos continuam lá, mas nenhum novo vai entrar no ferro.
+            </p>
+            <div style="background: rgba(0,0,0,0.35); border-radius: var(--radius-md); padding: 14px; margin-top: 14px; text-align: left;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--gold-light); margin-bottom: 6px;">📊 Resumo da Jornada:</div>
+              <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">
+                • Desfecho: <strong>Final C — O Acordo (O Ciclo Acabou)</strong><br>
+                • Marcas no Cabo: <strong>${gameState.swordNotches}</strong><br>
+                • Pistas Encontradas: <strong>${Object.values(gameState.evidences).filter(Boolean).length} / 3</strong><br>
+                • Lucidez Final: <strong>${gameState.player.lucidity}%</strong>
+              </div>
+            </div>
+          </div>
+        `;
+
+        actions.innerHTML = `
+          <button class="btn-action gold-btn" id="btnRestartAfterWin">
+            <span>🎮 Jogar Novamente</span>
+            <span>➔</span>
+          </button>
+        `;
+
+        document.getElementById('btnRestartAfterWin').onclick = () => {
+          gameState.player.hp = 20;
+          gameState.player.lucidity = 100;
+          gameState.player.inventory = [
+            { id: 'sword', name: gameState.swordNotches > 36 ? `Lâmina do Ciclo ${gameState.swordNotches + 1}` : 'Lâmina de Elza', icon: '⚔️', desc: getInitialSwordDescription(gameState.swordNotches) },
+            { id: 'shield', name: 'Escudo de Carvalho', icon: '🛡️', desc: 'Defesa 14. Cheio de arranhões fundos de galhos e pedra.' }
+          ];
+          gameState.progress = {
+            chapter: 0,
+            route: null,
+            hasCopperKey: false,
+            hasDiary: false,
+            hasTracksClue: false,
+            solvedRiddle: false,
+            shardsRead: 0,
+            sylasState: 'neutro',
+            endingType: null
+          };
+          saveGameState();
+          renderInventoryDrawer();
+          gameState.mode = 'home';
+          switchScreen('screenHome');
+          updateHUD();
+        };
+
+      } else if (endingType === 'reconnect') {
+        // FINAL A (Devolver à Força)
+        container.innerHTML = `
+          <div class="narrative-card" style="border-color: var(--danger);">
+            <span class="chapter-tag" style="background: rgba(239, 68, 68, 0.2); color: #f87171;">
+              Final A • A Volta Brusca
+            </span>
+            <h2 class="chapter-headline" style="color: #fca5a5;">
+              ⚡ Vinte Anos de Uma Vez
+            </h2>
+            <p class="narrative-text">
+              Você força a Engrenagem Dourada no eixo da torre. O relógio dá um estalo seco que sacode as janelas da praça.
+            </p>
+            <p class="narrative-text">
+              A névoa some num segundo — e <strong>vinte anos de luto represado caem de uma vez em cima da vila</strong>.
+            </p>
+            <p class="narrative-text">
+              Mestre Elias desaba de joelhos nas pedras, gritando o nome da filha até perder a voz. Em volta, vizinhos que riam há dois minutos começam a berrar uns com os outros, lembrando de cada enterro e cada culpa que tinham esquecido. A praça vira pânico puro.
+            </p>
+            <div class="dialogue-box">
+              <strong>Elias</strong>
+              "O sino... minha menina... fui eu! Por que você me fez lembrar disso?!"
+            </div>
+
+            <div class="loop-choice-container">
+              <div class="loop-choice-title">O QUE VOCÊ FAZ AGORA?</div>
+              <p class="loop-choice-desc">
+                O serviço está feito, mas a vila desmoronou na sua frente.
+              </p>
+              <button class="btn-action danger-btn" id="btnAcceptEndA">
+                <span>[ Virar as costas e ir embora ]</span>
+                <span>💀</span>
+              </button>
+              <button class="btn-action purple-btn" id="btnLoopResetA">
+                <span>[ Voltar no tempo e tentar de outro jeito ]</span>
+                <span>🔄</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        actions.innerHTML = '';
+
+        document.getElementById('btnAcceptEndA').onclick = () => {
+          sound.playClick();
+          container.innerHTML = `
+            <div class="narrative-card" style="text-align: center; border-color: var(--danger);">
+              <h3 style="color: #f87171; font-family: var(--font-display); margin-bottom: 8px;">Serviço Feito</h3>
+              <p class="narrative-text">
+                Você cruza o portão enquanto os gritos ainda ecoam na praça. O relógio voltou a andar — mas você sabe que não salvou ninguém.
+              </p>
+              <button class="btn-action" style="margin-top: 14px; justify-content: center;" onclick="window.location.reload()">
+                <span>Voltar ao Menu</span>
+              </button>
+            </div>
+          `;
+        };
+
+        document.getElementById('btnLoopResetA').onclick = () => {
+          triggerDiegeticReset('reconnect');
+        };
+
+      } else if (endingType === 'destroy') {
+        // FINAL B (Destruir a Engrenagem)
+        container.innerHTML = `
+          <div class="narrative-card" style="border-color: #38bdf8;">
+            <span class="chapter-tag" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">
+              Final B • 10h17 Para Sempre
+            </span>
+            <h2 class="chapter-headline" style="color: #7dd3fc;">
+              🌑 O Silêncio dos Rostos Vazios
+            </h2>
+            <p class="narrative-text">
+              Um golpe seco contra a pedra e a Engrenagem Dourada se parte em três. Lá fora, o relógio da torre cala de vez.
+            </p>
+            <p class="narrative-text">
+              A dor sumiu — junto com o amanhã. Em Oakhaven, vai ser 10h17 pelo resto da eternidade.
+            </p>
+            <p class="narrative-text">
+              Ninguém chora pelo sino. Também ninguém sente falta de nada, ninguém envelhece, ninguém termina uma conversa. As pessoas andam pela praça com o mesmo sorriso vazio, presas no mesmo minuto.
+            </p>
+            <div class="dialogue-box">
+              <strong>Bram (olhar perdido)</strong>
+              "Uma maçã vermelha... eu comprei hoje? Ou ontem? Tanto faz..."
+            </div>
+
+            <div class="loop-choice-container">
+              <div class="loop-choice-title">O QUE VOCÊ FAZ AGORA?</div>
+              <p class="loop-choice-desc">
+                Ninguém sofre mais em Oakhaven — porque ninguém sente mais nada.
+              </p>
+              <button class="btn-action" id="btnAcceptEndB" style="border-color: #38bdf8; color: #bae6fd;">
+                <span>[ Deixar a vila assim e partir ]</span>
+                <span>🗿</span>
+              </button>
+              <button class="btn-action purple-btn" id="btnLoopResetB">
+                <span>[ Voltar no tempo e tentar de outro jeito ]</span>
+                <span>🔄</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        actions.innerHTML = '';
+
+        document.getElementById('btnAcceptEndB').onclick = () => {
+          sound.playClick();
+          container.innerHTML = `
+            <div class="narrative-card" style="text-align: center; border-color: #38bdf8;">
+              <h3 style="color: #7dd3fc; font-family: var(--font-display); margin-bottom: 8px;">Vila Congelada</h3>
+              <p class="narrative-text">
+                Você sai pela estrada e olha para trás uma última vez. Oakhaven virou um retrato parado nas 10h17.
+              </p>
+              <button class="btn-action" style="margin-top: 14px; justify-content: center;" onclick="window.location.reload()">
+                <span>Voltar ao Menu</span>
+              </button>
+            </div>
+          `;
+        };
+
+        document.getElementById('btnLoopResetB').onclick = () => {
+          triggerDiegeticReset('destroy');
+        };
+
+      } else {
+        container.innerHTML = `
+          <div class="narrative-card" style="text-align: center;">
+            <h2 class="chapter-headline" style="justify-content: center; color: #f87171;">🌫️ Engolida pela Névoa</h2>
+            <p class="narrative-text">
+              Suas pernas cedem e a névoa cobre a trilha. Mas Oakhaven não deixa você ir tão fácil...
+            </p>
+          </div>
+        `;
+        actions.innerHTML = `
+          <button class="btn-action gold-btn" id="btnRestartSoloDefeat">
+            <span>Levantar e Tentar de Novo</span>
+            <span>➔</span>
+          </button>
+        `;
+        document.getElementById('btnRestartSoloDefeat').onclick = () => {
+          gameState.player.hp = 20;
+          gameState.progress.chapter = 1;
+          renderSoloChapter();
+        };
+      }
+    }
+
+    /* ==========================================================================
+       9. LÓGICA DO MODO GUIA DO MESTRE
+       ========================================================================== */
+    window.masterModifyHp = function(target, delta) {
+      sound.playClick();
+      if (target === 'elza') {
+        gameState.masterData.elzaHp = Math.max(0, Math.min(20, gameState.masterData.elzaHp + delta));
+        document.getElementById('inputElzaHp').value = gameState.masterData.elzaHp;
+        document.getElementById('masterElzaHpLabel').textContent = `${gameState.masterData.elzaHp} / 20 PV`;
+        document.getElementById('masterElzaHpBar').style.width = `${(gameState.masterData.elzaHp / 20) * 100}%`;
+      } else if (target === 'eco1') {
+        gameState.masterData.eco1Hp = Math.max(0, Math.min(8, gameState.masterData.eco1Hp + delta));
+        document.getElementById('inputEco1Hp').value = gameState.masterData.eco1Hp;
+        document.getElementById('masterEco1HpLabel').textContent = `${gameState.masterData.eco1Hp} / 8 PV`;
+        document.getElementById('masterEco1HpBar').style.width = `${(gameState.masterData.eco1Hp / 8) * 100}%`;
+      } else if (target === 'eco2') {
+        gameState.masterData.eco2Hp = Math.max(0, Math.min(8, gameState.masterData.eco2Hp + delta));
+        document.getElementById('inputEco2Hp').value = gameState.masterData.eco2Hp;
+        document.getElementById('masterEco2HpLabel').textContent = `${gameState.masterData.eco2Hp} / 8 PV`;
+        document.getElementById('masterEco2HpBar').style.width = `${(gameState.masterData.eco2Hp / 8) * 100}%`;
+      } else if (target === 'sylas') {
+        gameState.masterData.sylasHp = Math.max(0, Math.min(20, gameState.masterData.sylasHp + delta));
+        document.getElementById('inputSylasHp').value = gameState.masterData.sylasHp;
+        document.getElementById('masterSylasHpLabel').textContent = `${gameState.masterData.sylasHp} / 20 PV`;
+        document.getElementById('masterSylasHpBar').style.width = `${(gameState.masterData.sylasHp / 20) * 100}%`;
+      }
+    };
+
+    window.masterSetHpDirect = function(target, value) {
+      const num = parseInt(value, 10) || 0;
+      if (target === 'elza') {
+        gameState.masterData.elzaHp = Math.max(0, Math.min(20, num));
+        document.getElementById('masterElzaHpLabel').textContent = `${gameState.masterData.elzaHp} / 20 PV`;
+        document.getElementById('masterElzaHpBar').style.width = `${(gameState.masterData.elzaHp / 20) * 100}%`;
+      } else if (target === 'eco1') {
+        gameState.masterData.eco1Hp = Math.max(0, Math.min(8, num));
+        document.getElementById('masterEco1HpLabel').textContent = `${gameState.masterData.eco1Hp} / 8 PV`;
+        document.getElementById('masterEco1HpBar').style.width = `${(gameState.masterData.eco1Hp / 8) * 100}%`;
+      } else if (target === 'eco2') {
+        gameState.masterData.eco2Hp = Math.max(0, Math.min(8, num));
+        document.getElementById('masterEco2HpLabel').textContent = `${gameState.masterData.eco2Hp} / 8 PV`;
+        document.getElementById('masterEco2HpBar').style.width = `${(gameState.masterData.eco2Hp / 8) * 100}%`;
+      } else if (target === 'sylas') {
+        gameState.masterData.sylasHp = Math.max(0, Math.min(20, num));
+        document.getElementById('masterSylasHpLabel').textContent = `${gameState.masterData.sylasHp} / 20 PV`;
+        document.getElementById('masterSylasHpBar').style.width = `${(gameState.masterData.sylasHp / 20) * 100}%`;
+      }
+    };
+
+    document.getElementById('btnRollComplication').onclick = () => {
+      sound.playDiceRoll();
+      const badge = document.getElementById('complicationRollBadge');
+      badge.textContent = 'Rolando...';
+
+      let rolls = 0;
+      const timer = setInterval(() => {
+        rolls++;
+        const rand = Math.floor(Math.random() * 6) + 1;
+        highlightTableRow('complicationsTable', 'data-d6', rand);
+        if (rolls > 8) {
+          clearInterval(timer);
+          const finalResult = Math.floor(Math.random() * 6) + 1;
+          highlightTableRow('complicationsTable', 'data-d6', finalResult);
+          badge.textContent = `Resultado: [${finalResult}]`;
+          sound.playFanfare();
+        }
+      }, 70);
+    };
+
+    document.getElementById('btnRollFalseMemory').onclick = () => {
+      sound.playDiceRoll();
+      const badge = document.getElementById('falseMemoryRollBadge');
+      const card = document.getElementById('secretMemoryCard');
+      const textEl = document.getElementById('secretMemoryText');
+      badge.textContent = 'Consultando névoa...';
+
+      let rolls = 0;
+      const timer = setInterval(() => {
+        rolls++;
+        const rand = Math.floor(Math.random() * 10) + 1;
+        highlightTableRow('falseMemoriesTable', 'data-d10', rand);
+        if (rolls > 9) {
+          clearInterval(timer);
+          const finalResult = Math.floor(Math.random() * 10) + 1;
+          highlightTableRow('falseMemoriesTable', 'data-d10', finalResult);
+          badge.textContent = `Memória [${finalResult}]`;
+          card.style.display = 'block';
+          textEl.textContent = `"${secretMemoriesD10List[finalResult - 1]}"`;
+          sound.playDejaVu();
+        }
+      }, 65);
+    };
+
+    function highlightTableRow(tableId, dataAttr, value) {
+      const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+      rows.forEach(r => {
+        if (parseInt(r.getAttribute(dataAttr), 10) === value) {
+          r.classList.add('highlighted');
+        } else {
+          r.classList.remove('highlighted');
+        }
+      });
+    }
+
+    window.rollFreeDice = function(faces) {
+      sound.playDiceRoll();
+      const stage = document.getElementById('masterFreeDiceStage');
+      const label = document.getElementById('masterFreeDiceOutcome');
+      stage.classList.add('rolling');
+      label.textContent = `Rolando d${faces}...`;
+
+      let count = 0;
+      const timer = setInterval(() => {
+        count++;
+        stage.textContent = Math.floor(Math.random() * faces) + 1;
+        if (count > 8) {
+          clearInterval(timer);
+          stage.classList.remove('rolling');
+          const finalVal = Math.floor(Math.random() * faces) + 1;
+          stage.textContent = finalVal;
+          label.textContent = `d${faces} ➔ ${finalVal}`;
+          sound.playFanfare();
+        }
+      }, 60);
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.playClick();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.master-tab-pane').forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-tab');
+        const pane = document.getElementById(targetId);
+        if (pane) pane.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.accordion-header').forEach(hdr => {
+      hdr.addEventListener('click', () => {
+        sound.playClick();
+        const item = hdr.parentElement;
+        item.classList.toggle('open');
+      });
+    });
+
+    /* ==========================================================================
+       10. NAVEGAÇÃO GLOBAL & MODAIS
+       ========================================================================== */
+    function switchScreen(screenId) {
+      sound.playClick();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('btnStartSolo').onclick = () => {
+      gameState.mode = 'solo';
+      switchScreen('screenSolo');
+      renderSoloChapter();
+    };
+
+    document.getElementById('btnStartMaster').onclick = () => {
+      gameState.mode = 'master';
+      switchScreen('screenMaster');
+      updateHUD();
+    };
+
+    document.getElementById('btnBackToHome').onclick = () => {
+      gameState.mode = 'home';
+      switchScreen('screenHome');
+      updateHUD();
+    };
+
+    document.getElementById('btnEvidenceBoard').onclick = () => {
+      sound.playClick();
+      renderEvidenceBoard();
+      document.getElementById('modalEvidenceBoard').classList.add('open');
+    };
+    document.getElementById('btnCloseEvidenceBoard').onclick = () => {
+      document.getElementById('modalEvidenceBoard').classList.remove('open');
+    };
+
+    document.getElementById('btnSecretMemories').onclick = () => {
+      sound.playClick();
+      renderSecretMemoriesDrawer();
+      document.getElementById('modalSecretMemories').classList.add('open');
+    };
+    document.getElementById('btnCloseSecretMemories').onclick = () => {
+      document.getElementById('modalSecretMemories').classList.remove('open');
+    };
+
+    document.getElementById('btnInventory').onclick = () => {
+      sound.playClick();
+      renderInventoryDrawer();
+      document.getElementById('modalInventory').classList.add('open');
+    };
+    document.getElementById('btnCloseInventory').onclick = () => {
+      document.getElementById('modalInventory').classList.remove('open');
+    };
+
+    document.getElementById('btnHistory').onclick = () => {
+      sound.playClick();
+      renderHistoryDrawer();
+      document.getElementById('modalHistory').classList.add('open');
+    };
+    document.getElementById('btnCloseHistory').onclick = () => {
+      document.getElementById('modalHistory').classList.remove('open');
+    };
+
+    document.querySelectorAll('.drawer-modal').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+    });
+
+    function openConfirmResetModal() {
+      sound.playClick();
+      document.getElementById('modalConfirmReset').classList.add('open');
+    }
+
+    document.getElementById('btnResetGlobalHud').onclick = openConfirmResetModal;
+    document.getElementById('btnResetGlobalHome').onclick = openConfirmResetModal;
+
+    document.getElementById('btnCancelResetData').onclick = () => {
+      sound.playClick();
+      document.getElementById('modalConfirmReset').classList.remove('open');
+    };
+
+    document.getElementById('btnConfirmResetData').onclick = () => {
+      sound.playHit();
+      document.getElementById('modalConfirmReset').classList.remove('open');
+      clearAllData();
+      switchScreen('screenHome');
+      showGameToast('Progresso apagado. Oakhaven voltou ao início com 36 marcas no cabo.', 'info');
+    };
+
+    document.getElementById('btnAudioToggle').onclick = () => {
+      sound.enabled = !sound.enabled;
+      document.getElementById('btnAudioToggle').textContent = sound.enabled ? '🔔' : '🔕';
+      if (sound.enabled) sound.playClick();
+    };
+
+    renderInventoryDrawer();
+    renderHistoryDrawer();
+    renderEvidenceBoard();
+    renderSecretMemoriesDrawer();
+    renderHomeScreenInfo();
+    updateHUD();
+  </script>
+</body>
+</html>
